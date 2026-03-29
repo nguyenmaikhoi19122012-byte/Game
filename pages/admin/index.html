@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Tổng quan | Game Cử Chỉ</title>
+  <link rel="stylesheet" href="../../css/admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="auth.js"></script>
+</head>
+<body>
+<div class="admin-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-icon">🎮</span>
+      <div class="brand-title">Hệ thống Game<br>cử chỉ</div>
+      <div class="brand-sub">EduGame Admin v2.0</div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Chính</div>
+      <a href="index.html" class="nav-item active">
+        <span class="nav-icon">🏠</span> Tổng quan
+      </a>
+      <a href="#" class="nav-item" onclick="alert('Trang đang phát triển')">
+        <span class="nav-icon">🎮</span> Quản lý Game
+      </a>
+
+      <div class="sidebar-section-label">Nội dung</div>
+      <a href="questions.html" class="nav-item">
+        <span class="nav-icon">📝</span> Kho câu hỏi
+      </a>
+      <a href="ai-generate.html" class="nav-item">
+        <span class="nav-icon">🤖</span> Tạo câu hỏi AI <span class="nav-badge">Mới</span>
+      </a>
+      <a href="#" class="nav-item" onclick="alert('Trang đang phát triển')">
+        <span class="nav-icon">👥</span> Thống kê người chơi
+      </a>
+
+      <div class="sidebar-section-label">Hệ thống</div>
+      <a href="api-config.html" class="nav-item">
+        <span class="nav-icon">🔑</span> Cấu hình API
+      </a>
+      <a href="settings.html" class="nav-item">
+        <span class="nav-icon">⚙️</span> Cài đặt hệ thống
+      </a>
+      <a href="../../index.html" class="nav-item">
+        <span class="nav-icon">↩️</span> Về trang chơi
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">Đăng nhập: Admin</div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="admin-main">
+    <!-- Topbar -->
+    <div class="admin-topbar">
+      <div class="page-title">Bảng điều khiển Quản trị Tổng quan</div>
+      <div class="topbar-right">
+        <div class="admin-user">
+          <div class="admin-avatar">👤</div>
+          <span>Xin chào, <strong>Admin</strong> ▾</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-page">
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-info">
+            <div class="stat-label">Tổng số câu hỏi</div>
+            <div class="stat-value" id="statTotalQ">0</div>
+            <div class="stat-trend trend-up">↑ Cập nhật hôm nay</div>
+          </div>
+          <div class="stat-icon-wrap icon-blue">📋</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <div class="stat-label">Số người chơi hôm nay</div>
+            <div class="stat-value" id="statTodayPlayers">0</div>
+            <div class="stat-trend trend-up">↑ Đang trực tuyến</div>
+          </div>
+          <div class="stat-icon-wrap icon-green">👥</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <div class="stat-label">Tỷ lệ hoàn thành</div>
+            <div class="stat-value" id="statComplete">85%</div>
+            <div class="stat-trend trend-up">↑ Trung bình tuần</div>
+          </div>
+          <div class="stat-icon-wrap icon-orange">📊</div>
+        </div>
+      </div>
+
+      <!-- Row: chart + game list -->
+      <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:20px;margin-bottom:0">
+
+        <!-- Chart -->
+        <div class="section-card">
+          <h3>📈 Lượng người chơi theo tuần</h3>
+          <div class="chart-wrap">
+            <canvas id="weekChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Game list -->
+        <div class="section-card">
+          <h3>🕹️ Danh sách Game đang hoạt động</h3>
+          <div class="game-list">
+            <div class="game-row">
+              <div class="game-icon">🤔</div>
+              <div class="game-info">
+                <div class="game-name">Game Nghiêng Đầu</div>
+                <div class="game-meta">ID: 001 &nbsp;|&nbsp; Phiên bản: 2.1</div>
+              </div>
+              <div>
+                <div class="game-status on" id="headStatus">Đang bật</div>
+                <label class="admin-toggle" style="margin-top:6px">
+                  <input type="checkbox" id="headToggle" checked onchange="toggleGame('head')">
+                  <span class="admin-toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+            <div class="game-row">
+              <div class="game-icon">👆</div>
+              <div class="game-info">
+                <div class="game-name">Game Chỉ Tay</div>
+                <div class="game-meta">ID: 002 &nbsp;|&nbsp; Phiên bản: 1.5</div>
+              </div>
+              <div>
+                <div class="game-status on" id="handStatus">Đang bật</div>
+                <label class="admin-toggle" style="margin-top:6px">
+                  <input type="checkbox" id="handToggle" checked onchange="toggleGame('hand')">
+                  <span class="admin-toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--admin-border)">
+            <div style="font-size:0.8rem;font-weight:700;color:var(--admin-text-muted);margin-bottom:12px">TRỎ NHANH</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <a href="questions.html" class="btn-admin btn-admin-primary">📝 Thêm câu hỏi</a>
+              <a href="ai-generate.html" class="btn-admin btn-admin-success">🤖 Tạo bằng AI</a>
+              <a href="settings.html" class="btn-admin btn-admin-ghost">⚙️ Cài đặt</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../../js/questions.js"></script>
+<script>
+  // Load stats
+  const db = QuestionsDB.getAll();
+  document.getElementById('statTotalQ').textContent = db.head.length + db.hand.length;
+  document.getElementById('statTodayPlayers').textContent = StatsDB.getTodayPlayers();
+
+  // Load game toggles
+  const cfg = ConfigDB.get();
+  document.getElementById('headToggle').checked = cfg.headGameEnabled !== false;
+  document.getElementById('handToggle').checked = cfg.handGameEnabled !== false;
+  updateStatusLabel('head', cfg.headGameEnabled !== false);
+  updateStatusLabel('hand', cfg.handGameEnabled !== false);
+
+  function toggleGame(type) {
+    const c = ConfigDB.get();
+    if (type === 'head') {
+      c.headGameEnabled = document.getElementById('headToggle').checked;
+      updateStatusLabel('head', c.headGameEnabled);
+    } else {
+      c.handGameEnabled = document.getElementById('handToggle').checked;
+      updateStatusLabel('hand', c.handGameEnabled);
+    }
+    ConfigDB.save(c);
+  }
+  function updateStatusLabel(type, on) {
+    const el = document.getElementById(type + 'Status');
+    el.textContent = on ? 'Đang bật' : 'Đã tắt';
+    el.className = 'game-status ' + (on ? 'on' : 'off');
+  }
+
+  // Chart
+  const weekly = StatsDB.getWeekly();
+  const mockData = [60, 75, 90, 110, 80, 65, 100]; // mock if no real data
+  const chartData = weekly.map((d, i) => d.count || mockData[i]);
+
+  const ctx = document.getElementById('weekChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: weekly.map(d => d.day),
+      datasets: [{
+        label: 'Người chơi',
+        data: chartData,
+        backgroundColor: 'rgba(30,136,229,0.75)',
+        borderRadius: 8,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'top', labels: { font: { family: 'Nunito', weight: '700' }, boxWidth: 14 } }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { family: 'Nunito', weight: '700' } } },
+        y: { grid: { color: '#f0f0f0' }, ticks: { font: { family: 'Nunito' }, stepSize: 20 }, beginAtZero: true }
+      }
+    }
+  });
+</script>
+</body>
+</html>

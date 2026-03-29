@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chỉ Tay Trắc Nghiệm - 4 Đáp Án</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/game-hand.css">
+</head>
+<body>
+
+  <!-- Result flash -->
+  <div class="result-flash" id="resultFlash"></div>
+
+  <!-- TOPBAR -->
+  <div class="hand-topbar">
+    <div class="ht-stat">
+      <span class="ht-label">ĐIỂM</span>
+      <span class="ht-val" id="scoreVal">0</span>
+    </div>
+    <div class="ht-stat ht-center">
+      <span class="ht-val" id="questionLabel">Câu hỏi 1/10</span>
+      <div class="ht-question" id="questionText">Đang tải...</div>
+    </div>
+    <div class="ht-stat ht-right">
+      <span class="ht-label">THỜI GIAN</span>
+      <span class="ht-val" id="timerVal">00:20</span>
+    </div>
+  </div>
+
+  <!-- GAME GRID: 4 quadrants + center camera -->
+  <div class="hand-game-grid" id="gameGrid">
+
+    <!-- Quadrant A (top-left, blue) -->
+    <div class="quadrant quad-a" id="quadA">
+      <div class="quad-letter">A</div>
+      <div class="quad-answer" id="ansA">...</div>
+      <div class="quad-hold-bar"><div class="quad-hold-fill" id="holdA"></div></div>
+    </div>
+
+    <!-- Quadrant B (top-right, green) -->
+    <div class="quadrant quad-b" id="quadB">
+      <div class="quad-letter">B</div>
+      <div class="quad-answer" id="ansB">...</div>
+      <div class="quad-hold-bar"><div class="quad-hold-fill" id="holdB"></div></div>
+    </div>
+
+    <!-- Center camera cell (spans 2 rows) -->
+    <div class="camera-cell" id="cameraCell">
+      <!-- Camera circle -->
+      <div class="cam-circle-wrap" id="camCircleWrap">
+        <video id="handVideo" autoplay muted playsinline></video>
+        <!-- Skeleton canvas overlay -->
+        <canvas id="skeletonCanvas"></canvas>
+        <!-- Laser pointer -->
+        <div class="laser-dot" id="laserDot" style="display:none"></div>
+        <!-- Feedback -->
+        <div class="cam-feedback" id="camFeedback"></div>
+      </div>
+      <div class="cam-hint" id="camHint">Giơ tay về phía đáp án</div>
+    </div>
+
+    <!-- Quadrant C (bottom-left, yellow) -->
+    <div class="quadrant quad-c" id="quadC">
+      <div class="quad-letter">C</div>
+      <div class="quad-answer" id="ansC">...</div>
+      <div class="quad-hold-bar"><div class="quad-hold-fill" id="holdC"></div></div>
+    </div>
+
+    <!-- Quadrant D (bottom-right, red) -->
+    <div class="quadrant quad-d" id="quadD">
+      <div class="quad-letter">D</div>
+      <div class="quad-answer" id="ansD">...</div>
+      <div class="quad-hold-bar"><div class="quad-hold-fill" id="holdD"></div></div>
+    </div>
+
+  </div>
+
+  <!-- Status bar -->
+  <div class="hand-status">
+    <div class="status-dot" id="statusDot"></div>
+    <span id="statusText">Đang khởi động...</span>
+    <span style="opacity:0.4">|</span>
+    <span>Phím: A B C D | ESC Thoát</span>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+  <script src="../js/questions.js"></script>
+  <script src="../js/hand-game.js"></script>
+</body>
+</html>

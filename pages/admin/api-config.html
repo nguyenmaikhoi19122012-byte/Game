@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Cấu hình API | Game Cử Chỉ</title>
+  <link rel="stylesheet" href="../../css/admin.css">
+  <script src="auth.js"></script>
+</head>
+<body>
+<div class="admin-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-icon">🎮</span>
+      <div class="brand-title">Hệ thống Game<br>cử chỉ</div>
+      <div class="brand-sub">EduGame Admin v2.0</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Chính</div>
+      <a href="index.html" class="nav-item"><span class="nav-icon">🏠</span> Tổng quan</a>
+      <a href="#" class="nav-item"><span class="nav-icon">🎮</span> Quản lý Game</a>
+      <div class="sidebar-section-label">Nội dung</div>
+      <a href="questions.html" class="nav-item"><span class="nav-icon">📝</span> Kho câu hỏi</a>
+      <a href="ai-generate.html" class="nav-item"><span class="nav-icon">🤖</span> Tạo câu hỏi AI <span class="nav-badge">Mới</span></a>
+      <a href="#" class="nav-item"><span class="nav-icon">👥</span> Thống kê người chơi</a>
+      <div class="sidebar-section-label">Hệ thống</div>
+      <a href="api-config.html" class="nav-item active"><span class="nav-icon">🔑</span> Cấu hình API</a>
+      <a href="settings.html" class="nav-item"><span class="nav-icon">⚙️</span> Cài đặt hệ thống</a>
+      <a href="../../index.html" class="nav-item"><span class="nav-icon">↩️</span> Về trang chơi</a>
+    </nav>
+    <div class="sidebar-footer">Đăng nhập: Admin</div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div class="page-title">Cấu hình API</div>
+      <div class="topbar-right">
+        <div class="admin-user">
+          <div class="admin-avatar">👤</div>
+          <span>Xin chào, <strong>Admin</strong> ▾</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-page">
+
+      <!-- Gemini API Card -->
+      <div class="settings-section" style="max-width:700px;margin-bottom:20px">
+        <h4>🤖 Google Gemini API</h4>
+        <p style="font-size:0.85rem;color:var(--admin-text-muted);margin-bottom:20px;line-height:1.6">
+          Cấu hình API key để sử dụng tính năng <strong>tạo câu hỏi tự động bằng AI</strong>.
+          Lấy API key miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--admin-accent);font-weight:700">Google AI Studio →</a>
+        </p>
+
+        <div class="setting-row">
+          <label class="admin-label">Gemini API Key *</label>
+          <div style="position:relative;display:flex;gap:8px">
+            <input class="admin-input" type="password" id="geminiKey"
+              placeholder="AIzaSy..." style="flex:1;font-family:monospace;letter-spacing:1px">
+            <button class="btn-admin btn-admin-ghost" onclick="toggleKeyVisibility()" id="toggleBtn"
+              style="flex-shrink:0;padding:10px 14px">👁️</button>
+          </div>
+          <p style="font-size:0.75rem;color:var(--admin-text-muted);margin-top:6px">
+            🔒 API key được lưu cục bộ trong trình duyệt, không gửi lên server.
+          </p>
+        </div>
+
+        <div class="setting-row">
+          <label class="admin-label">Model AI</label>
+          <select class="admin-input" id="geminiModel" style="max-width:320px">
+            <option value="gemini-2.0-flash">⭐ gemini-2.0-flash (Khuyến nghị, miễn phí)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Mới nhất)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro (Chất lượng cao)</option>
+            <option value="gemini-2.0-flash-lite">gemini-2.0-flash-lite (Nhẹ, nhanh)</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <label class="admin-label">Ngôn ngữ tạo câu hỏi</label>
+          <select class="admin-input" id="genLanguage" style="max-width:220px">
+            <option value="vi">🇻🇳 Tiếng Việt</option>
+            <option value="en">🇬🇧 English</option>
+          </select>
+        </div>
+
+        <!-- Test connection -->
+        <div style="background:var(--admin-bg);border-radius:12px;padding:16px;margin-bottom:20px;border:1px solid var(--admin-border)">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+            <span style="font-weight:800;font-size:0.88rem">Kiểm tra kết nối API</span>
+            <button class="btn-admin btn-admin-primary" onclick="testConnection()" id="testBtn">
+              ⚡ Test kết nối
+            </button>
+          </div>
+          <div id="testResult" style="display:none;padding:12px;border-radius:10px;font-size:0.85rem;font-weight:700"></div>
+        </div>
+
+        <div style="display:flex;gap:10px">
+          <button class="btn-admin btn-admin-ghost btn-admin-lg" onclick="clearApiKey()">🗑️ Xóa key</button>
+          <button class="btn-admin btn-admin-primary btn-admin-lg" onclick="saveApiConfig()">💾 Lưu cấu hình API</button>
+        </div>
+
+        <div id="saveNote" style="display:none;margin-top:14px;padding:12px 18px;background:#ECFDF5;border:1.5px solid #A7F3D0;border-radius:12px;color:#047857;font-weight:700;font-size:0.88rem">
+          ✅ Đã lưu cấu hình API thành công!
+        </div>
+      </div>
+
+      <!-- Usage Guide -->
+      <div class="settings-section" style="max-width:700px">
+        <h4>📖 Hướng dẫn lấy API Key</h4>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;gap:14px;align-items:flex-start">
+            <div style="width:28px;height:28px;min-width:28px;border-radius:50%;background:var(--admin-accent);color:white;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:0.85rem">1</div>
+            <div style="font-size:0.88rem;color:var(--admin-text);line-height:1.6">
+              Truy cập <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--admin-accent);font-weight:700">Google AI Studio</a> và đăng nhập bằng tài khoản Google.
+            </div>
+          </div>
+          <div style="display:flex;gap:14px;align-items:flex-start">
+            <div style="width:28px;height:28px;min-width:28px;border-radius:50%;background:var(--admin-accent);color:white;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:0.85rem">2</div>
+            <div style="font-size:0.88rem;color:var(--admin-text);line-height:1.6">
+              Click nút <strong>"Create API Key"</strong> → chọn project hoặc tạo mới.
+            </div>
+          </div>
+          <div style="display:flex;gap:14px;align-items:flex-start">
+            <div style="width:28px;height:28px;min-width:28px;border-radius:50%;background:var(--admin-accent);color:white;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:0.85rem">3</div>
+            <div style="font-size:0.88rem;color:var(--admin-text);line-height:1.6">
+              Copy API key (bắt đầu bằng <code style="background:#F0F4F8;padding:2px 6px;border-radius:4px">AIzaSy...</code>) và dán vào ô trên.
+            </div>
+          </div>
+          <div style="display:flex;gap:14px;align-items:flex-start">
+            <div style="width:28px;height:28px;min-width:28px;border-radius:50%;background:#10B981;color:white;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:0.85rem">✓</div>
+            <div style="font-size:0.88rem;color:var(--admin-text);line-height:1.6">
+              <strong>Miễn phí:</strong> Gemini 2.0 Flash cho phép 15 request/phút và 1,500 request/ngày.
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../../js/questions.js"></script>
+<script>
+  // Load saved config
+  const apiCfg = JSON.parse(localStorage.getItem('gameht_api') || '{}');
+  if (apiCfg.geminiKey) document.getElementById('geminiKey').value = apiCfg.geminiKey;
+  if (apiCfg.geminiModel) document.getElementById('geminiModel').value = apiCfg.geminiModel;
+  if (apiCfg.genLanguage) document.getElementById('genLanguage').value = apiCfg.genLanguage;
+
+  function toggleKeyVisibility() {
+    const inp = document.getElementById('geminiKey');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  }
+
+  function saveApiConfig() {
+    const cfg = {
+      geminiKey: document.getElementById('geminiKey').value.trim(),
+      geminiModel: document.getElementById('geminiModel').value,
+      genLanguage: document.getElementById('genLanguage').value,
+    };
+    localStorage.setItem('gameht_api', JSON.stringify(cfg));
+    const note = document.getElementById('saveNote');
+    note.style.display = 'block';
+    setTimeout(() => note.style.display = 'none', 3000);
+  }
+
+  function clearApiKey() {
+    if (!confirm('Xóa API key đã lưu?')) return;
+    document.getElementById('geminiKey').value = '';
+    localStorage.removeItem('gameht_api');
+  }
+
+  async function testConnection() {
+    const key = document.getElementById('geminiKey').value.trim();
+    if (!key) { showTestResult(false, 'Vui lòng nhập API key trước!'); return; }
+    const model = document.getElementById('geminiModel').value;
+    const btn = document.getElementById('testBtn');
+    btn.disabled = true; btn.textContent = '⏳ Đang kiểm tra...';
+
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: 'Xin chào, trả lời 1 từ.' }] }] })
+      });
+      const data = await res.json();
+      if (data.candidates) {
+        showTestResult(true, `✅ Kết nối thành công! Model: ${model}. API key hợp lệ.`);
+      } else if (data.error) {
+        showTestResult(false, `❌ Lỗi: ${data.error.message}`);
+      } else {
+        showTestResult(false, '❌ Phản hồi không xác định từ API.');
+      }
+    } catch (e) {
+      showTestResult(false, `❌ Lỗi kết nối: ${e.message}`);
+    } finally {
+      btn.disabled = false; btn.textContent = '⚡ Test kết nối';
+    }
+  }
+
+  function showTestResult(ok, msg) {
+    const el = document.getElementById('testResult');
+    el.style.display = 'block';
+    el.style.background = ok ? '#ECFDF5' : '#FEF2F2';
+    el.style.border = `1.5px solid ${ok ? '#A7F3D0' : '#FECACA'}`;
+    el.style.color = ok ? '#047857' : '#B91C1C';
+    el.textContent = msg;
+  }
+</script>
+</body>
+</html>

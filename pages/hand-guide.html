@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hướng dẫn chỉ tay - Game 4 Đáp Án</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/guide-hand.css">
+</head>
+<body>
+
+  <div class="guide-page">
+
+    <!-- Header -->
+    <div class="guide-header">
+      <a href="../index.html" class="back-btn">← Quay lại</a>
+      <h1 class="guide-title">Hướng dẫn chơi bằng cử chỉ tay</h1>
+    </div>
+
+    <!-- 3 Steps -->
+    <div class="steps-row">
+      <div class="step-card">
+        <div class="step-icon">
+          <div class="step-illust step1-illust">
+            <div class="illust-monitor">📺</div>
+            <div class="illust-person">🧍</div>
+          </div>
+        </div>
+        <div class="step-num">1</div>
+        <h3 class="step-title">Đứng trước camera</h3>
+        <p class="step-desc">Đảm bảo bạn ở trong khung hình. Áp dụng ánh sáng tốt để camera nhận diện rõ.</p>
+      </div>
+
+      <div class="step-arrow">→</div>
+
+      <div class="step-card">
+        <div class="step-icon">
+          <div class="step-illust step2-illust">
+            <div class="illust-hand">☝️</div>
+            <div class="illust-screen">🖥️</div>
+          </div>
+        </div>
+        <div class="step-num">2</div>
+        <h3 class="step-title">Giơ tay về phía đáp án</h3>
+        <p class="step-desc">Chỉ tay rõ ràng vào góc màn hình chứa đáp án bạn muốn chọn.</p>
+      </div>
+
+      <div class="step-arrow">→</div>
+
+      <div class="step-card">
+        <div class="step-icon">
+          <div class="step-illust step3-illust">
+            <div class="illust-hold">✋</div>
+            <div class="progress-demo">
+              <div class="progress-demo-fill" id="progDemo"></div>
+            </div>
+          </div>
+        </div>
+        <div class="step-num">3</div>
+        <h3 class="step-title">Giữ yên 2 giây để xác nhận</h3>
+        <p class="step-desc">Giữ tay ổn định cho đến khi thanh tiến trình đầy để xác nhận đáp án.</p>
+      </div>
+    </div>
+
+    <!-- Practice Area -->
+    <div class="practice-section">
+      <h2 class="practice-title">Khu vực thử nghiệm hiệu chỉnh trực tiếp</h2>
+
+      <div class="practice-cam-wrap">
+        <video id="practiceVideo" autoplay muted playsinline></video>
+
+        <!-- 4 corner labels -->
+        <div class="corner-label corner-a">A</div>
+        <div class="corner-label corner-b">B</div>
+        <div class="corner-label corner-c">C</div>
+        <div class="corner-label corner-d">D</div>
+
+        <!-- Hold indicator -->
+        <div class="corner-hold-indicator" id="holdIndicator" style="display:none">
+          <div class="hold-label" id="holdLabel">Đang xác nhận...</div>
+          <div class="hold-bar-wrap"><div class="hold-bar-fill" id="holdBarFill"></div></div>
+        </div>
+
+        <!-- Status -->
+        <div class="cam-hint-bottom" id="practiceHint">Hãy thử chỉ vào các góc để làm quen với cách thức.</div>
+      </div>
+    </div>
+
+    <!-- Start button -->
+    <div class="guide-footer">
+      <button class="btn btn-blue btn-lg" onclick="startGame()">
+        ✅ Đã hiểu và Bắt đầu
+      </button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+  <script src="../js/questions.js"></script>
+  <script>
+    // Animate progress demo
+    let demoDir = 1;
+    let demoVal = 0;
+    setInterval(() => {
+      demoVal += demoDir * 2;
+      if (demoVal >= 100) { demoVal = 100; demoDir = -1; }
+      if (demoVal <= 0) { demoVal = 0; demoDir = 1; }
+      document.getElementById('progDemo').style.width = demoVal + '%';
+    }, 40);
+
+    // Practice camera
+    async function initPracticeCamera() {
+      const video = document.getElementById('practiceVideo');
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 480, height: 320, facingMode: 'user' }});
+        video.srcObject = stream;
+        document.getElementById('practiceHint').textContent = 'Camera sẵn sàng! Thử chỉ tay vào các góc.';
+      } catch (e) {
+        document.getElementById('practiceHint').textContent = '❌ Camera không khả dụng.';
+      }
+    }
+    initPracticeCamera();
+
+    function startGame() {
+      window.location.href = 'hand-game.html';
+    }
+  </script>
+</body>
+</html>

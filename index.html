@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nghiêng Đầu Giải Đố! - Game Giáo Dục Cử Chỉ</title>
+  <meta name="description" content="Trò chơi giáo dục tương tác sử dụng cử chỉ đầu và tay để trả lời câu hỏi trắc nghiệm">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/home.css">
+</head>
+<body class="bg-pattern" id="home-body">
+
+  <!-- Floating background icons -->
+  <div class="bg-icons" id="bgIcons"></div>
+
+  <!-- Camera Preview -->
+  <div class="camera-preview" id="cameraPreview">
+    <div class="cam-label">📷 Kiểm tra Camera</div>
+    <video id="camVideo" autoplay muted playsinline></video>
+    <div class="cam-status" id="camStatus">Đang kết nối...</div>
+  </div>
+
+  <!-- Main content -->
+  <main class="home-main">
+    <!-- Title -->
+    <div class="title-wrap">
+      <h1 class="game-title">Nghiêng Đầu<br><span class="title-accent">Giải Đố!</span></h1>
+      <p class="game-subtitle">Trò chơi giáo dục tương tác bằng cử chỉ</p>
+    </div>
+
+    <!-- Game selection cards -->
+    <div class="game-cards">
+      <!-- Head Game -->
+      <div class="game-card" id="cardHead" onclick="goHeadGame()">
+        <div class="game-card-icon">🤔</div>
+        <div class="game-card-label">Nghiêng Đầu</div>
+        <div class="game-card-desc">Đúng / Sai</div>
+        <div class="game-card-badge">Dễ chơi</div>
+      </div>
+
+      <!-- Hand Game -->
+      <div class="game-card game-card-hand" id="cardHand" onclick="goHandGame()">
+        <div class="game-card-icon">👆</div>
+        <div class="game-card-label">Chỉ Tay</div>
+        <div class="game-card-desc">4 Đáp Án</div>
+        <div class="game-card-badge">Nâng cao</div>
+      </div>
+    </div>
+
+    <!-- Quick action buttons -->
+    <div class="quick-btns">
+      <button class="btn btn-orange" onclick="showGuide()">
+        ❓ Hướng dẫn
+      </button>
+      <button class="btn btn-purple" onclick="showLeaderboard()">
+        🏆 Bảng xếp hạng
+      </button>
+      <button class="btn btn-blue" onclick="document.getElementById('importQFile').click()" title="Giáo viên gửi file câu hỏi, học sinh nhập vào đây">
+        📥 Nhập câu hỏi
+      </button>
+      <input type="file" id="importQFile" accept=".json" style="display:none" onchange="importQuestionsPlayer(event)">
+      <a href="pages/admin/index.html" class="btn btn-gray">
+        ⚙️ Quản trị
+      </a>
+    </div>
+  </main>
+
+  <!-- Guide Modal -->
+  <div class="modal-overlay" id="guideModal">
+    <div class="modal-box modal-guide">
+      <h3>📖 Hướng dẫn chơi</h3>
+      <div class="guide-section">
+        <div class="guide-item">
+          <div class="guide-num">1</div>
+          <div>
+            <strong>Game Nghiêng Đầu</strong><br>
+            Nghiêng đầu sang <b>trái</b> để chọn <span style="color:#E53935">SAI</span>,
+            sang <b>phải</b> để chọn <span style="color:#43A047">ĐÚNG</span>.
+            Giữ yên để xác nhận.
+          </div>
+        </div>
+        <div class="guide-item">
+          <div class="guide-num">2</div>
+          <div>
+            <strong>Game Chỉ Tay (4 đáp án)</strong><br>
+            Giơ tay về phía góc màn hình chứa đáp án A/B/C/D và giữ yên 2 giây.
+          </div>
+        </div>
+        <div class="guide-item">
+          <div class="guide-num">3</div>
+          <div>
+            <strong>Lưu ý</strong><br>
+            Đảm bảo camera hoạt động, ánh sáng đủ và bạn đứng trong khung hình.
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-blue" onclick="closeModal('guideModal')" style="width:100%">Đã hiểu!</button>
+    </div>
+  </div>
+
+  <!-- Leaderboard Modal -->
+  <div class="modal-overlay" id="leaderboardModal">
+    <div class="modal-box">
+      <h3>🏆 Bảng xếp hạng hôm nay</h3>
+      <div id="leaderboardList" class="leaderboard-list"></div>
+      <button class="btn btn-gray" onclick="closeModal('leaderboardModal')" style="width:100%;margin-top:16px">Đóng</button>
+    </div>
+  </div>
+
+  <script src="js/questions.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

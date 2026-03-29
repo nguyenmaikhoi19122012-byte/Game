@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kết quả - Game Cử Chỉ</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/result.css">
+</head>
+<body>
+
+  <div class="result-page">
+    <!-- Confetti container -->
+    <div id="confetti-container"></div>
+
+    <!-- Nav -->
+    <nav class="result-nav">
+      <span class="nav-brand">🎓 Tilt &amp; Learn</span>
+      <div class="nav-links">
+        <a href="../index.html">Trang chủ</a>
+        <a href="#">Giới thiệu</a>
+        <a href="#">Trò chơi</a>
+        <a href="#">Hồ sơ</a>
+      </div>
+    </nav>
+
+    <!-- Card -->
+    <div class="result-card">
+      <div class="score-display">
+        <div class="score-number" id="scoreDisplay">0</div>
+        <div class="score-unit">ĐIỂM</div>
+      </div>
+      <div class="result-title" id="resultTitle">Tuyệt vời! Bạn là bậc thầy!</div>
+
+      <div class="result-stats">
+        <div class="stat-item stat-correct">
+          <div class="stat-icon">✅</div>
+          <div class="stat-detail">
+            <div class="stat-label">Câu đúng</div>
+            <div class="stat-num" id="correctNum">0 / 0</div>
+          </div>
+        </div>
+        <div class="stat-item stat-wrong">
+          <div class="stat-icon">❌</div>
+          <div class="stat-detail">
+            <div class="stat-label">Câu sai</div>
+            <div class="stat-num" id="wrongNum">0 / 0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn btn-orange btn-lg" onclick="playAgain()">🔄 Chơi lại</button>
+        <button class="btn btn-cyan btn-lg" onclick="share()">📤 Chia sẻ</button>
+        <a href="../index.html" class="btn btn-purple btn-lg">🏠 Trang chủ</a>
+      </div>
+
+      <div class="result-footer">Bản quyền 2024 Tilt &amp; Learn. Mọi quyền được bảo lưu.</div>
+    </div>
+  </div>
+
+  <script src="../js/questions.js"></script>
+  <script src="../js/result.js"></script>
+</body>
+</html>

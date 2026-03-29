@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Kho câu hỏi | Game Cử Chỉ</title>
+  <link rel="stylesheet" href="../../css/admin.css">
+  <script src="auth.js"></script>
+</head>
+<body>
+<div class="admin-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-icon">🎮</span>
+      <div class="brand-title">Hệ thống Game<br>cử chỉ</div>
+      <div class="brand-sub">EduGame Admin v2.0</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Chính</div>
+      <a href="index.html" class="nav-item"><span class="nav-icon">🏠</span> Tổng quan</a>
+      <a href="#" class="nav-item"><span class="nav-icon">🎮</span> Quản lý Game</a>
+      <div class="sidebar-section-label">Nội dung</div>
+      <a href="questions.html" class="nav-item active"><span class="nav-icon">📝</span> Kho câu hỏi</a>
+      <a href="ai-generate.html" class="nav-item"><span class="nav-icon">🤖</span> Tạo câu hỏi AI <span class="nav-badge">Mới</span></a>
+      <a href="#" class="nav-item"><span class="nav-icon">👥</span> Thống kê người chơi</a>
+      <div class="sidebar-section-label">Hệ thống</div>
+      <a href="api-config.html" class="nav-item"><span class="nav-icon">🔑</span> Cấu hình API</a>
+      <a href="settings.html" class="nav-item"><span class="nav-icon">⚙️</span> Cài đặt hệ thống</a>
+      <a href="../../index.html" class="nav-item"><span class="nav-icon">↩️</span> Về trang chơi</a>
+    </nav>
+    <div class="sidebar-footer">Đăng nhập: Admin</div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div class="page-title">Quản lý Kho câu hỏi Game trí tuệ</div>
+      <div class="topbar-right">
+        <button class="btn-admin btn-admin-ghost" onclick="document.getElementById('importFile').click()" title="Nhập câu hỏi từ file JSON">
+          📥 Nhập JSON
+        </button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importQuestions(event)">
+        <button class="btn-admin btn-admin-ghost" onclick="exportQuestions()" title="Xuất toàn bộ câu hỏi ra file JSON">
+          📤 Xuất JSON
+        </button>
+        <button class="btn-admin btn-admin-primary btn-admin-lg" onclick="openAddModal()">
+          ➕ Thêm câu hỏi mới
+        </button>
+        <div class="admin-user">
+          <div class="admin-avatar">👤</div>
+          <span>Admin ▾</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-page">
+      <!-- Filter bar -->
+      <div class="filter-bar">
+        <div class="search-input-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" class="search-input" id="searchInput" placeholder="Tìm kiếm câu hỏi..." oninput="filterQuestions()">
+        </div>
+        <select class="filter-select" id="gameFilter" onchange="filterQuestions()">
+          <option value="">Loại game</option>
+          <option value="head">Nghiêng đầu</option>
+          <option value="hand">Chỉ tay</option>
+        </select>
+        <select class="filter-select" id="subjectFilter" onchange="filterQuestions()">
+          <option value="">Chủ đề</option>
+          <option value="Toán">Toán</option>
+          <option value="Lý">Lý</option>
+          <option value="Hóa">Hóa</option>
+          <option value="Anh">Anh</option>
+          <option value="Địa lý">Địa lý</option>
+          <option value="Sinh học">Sinh học</option>
+          <option value="Lịch sử">Lịch sử</option>
+          <option value="Khoa học">Khoa học</option>
+        </select>
+      </div>
+
+      <!-- Table -->
+      <div class="section-card" style="padding:0;overflow:hidden">
+        <table class="admin-table" id="qTable">
+          <thead>
+            <tr>
+              <th style="width:36%">Nội dung câu hỏi</th>
+              <th>Đáp án đúng</th>
+              <th>Loại game</th>
+              <th>Chủ đề</th>
+              <th>Ngày tạo</th>
+              <th style="text-align:right">Hành động</th>
+            </tr>
+          </thead>
+          <tbody id="qTableBody">
+            <tr><td colspan="6" style="text-align:center;padding:30px;color:var(--admin-text-muted)">Đang tải...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination">
+        <span class="page-info" id="pageInfo">Trang 1 / 1</span>
+        <button class="page-btn" id="prevBtn" onclick="changePage(-1)">‹</button>
+        <button class="page-btn active" id="pageNum">1</button>
+        <button class="page-btn" id="nextBtn" onclick="changePage(1)">›</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="admin-modal-overlay" id="questionModal">
+  <div class="admin-modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">➕ Thêm câu hỏi mới</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+
+    <div style="display:grid;gap:14px">
+      <div>
+        <label class="admin-label">Loại game *</label>
+        <select class="admin-input" id="mGameType" onchange="onGameTypeChange()">
+          <option value="head">Nghiêng đầu (Đúng/Sai)</option>
+          <option value="hand">Chỉ tay (4 đáp án)</option>
+        </select>
+      </div>
+      <div>
+        <label class="admin-label">Nội dung câu hỏi *</label>
+        <input class="admin-input" id="mQuestion" type="text" placeholder="Nhập câu hỏi...">
+      </div>
+      <div>
+        <label class="admin-label">Chủ đề</label>
+        <select class="admin-input" id="mSubject">
+          <option>Toán</option><option>Lý</option><option>Hóa</option>
+          <option>Anh</option><option>Địa lý</option><option>Sinh học</option>
+          <option>Lịch sử</option><option>Khoa học</option>
+        </select>
+      </div>
+
+      <!-- Head game fields -->
+      <div id="headFields">
+        <label class="admin-label">Câu trả lời *</label>
+        <select class="admin-input" id="mCorrectBool">
+          <option value="true">✅ ĐÚNG</option>
+          <option value="false">❌ SAI</option>
+        </select>
+      </div>
+
+      <!-- Hand game fields -->
+      <div id="handFields" style="display:none;gap:10px;flex-direction:column">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div>
+            <label class="admin-label">Đáp án A *</label>
+            <input class="admin-input" id="mAnsA" type="text" placeholder="Đáp án A">
+          </div>
+          <div>
+            <label class="admin-label">Đáp án B *</label>
+            <input class="admin-input" id="mAnsB" type="text" placeholder="Đáp án B">
+          </div>
+          <div>
+            <label class="admin-label">Đáp án C *</label>
+            <input class="admin-input" id="mAnsC" type="text" placeholder="Đáp án C">
+          </div>
+          <div>
+            <label class="admin-label">Đáp án D *</label>
+            <input class="admin-input" id="mAnsD" type="text" placeholder="Đáp án D">
+          </div>
+        </div>
+        <div>
+          <label class="admin-label">Đáp án đúng *</label>
+          <select class="admin-input" id="mCorrectIdx">
+            <option value="0">A</option><option value="1">B</option>
+            <option value="2">C</option><option value="3">D</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-admin btn-admin-ghost" onclick="closeModal()">Hủy</button>
+      <button class="btn-admin btn-admin-primary" onclick="saveQuestion()">💾 Lưu câu hỏi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm delete modal -->
+<div class="admin-modal-overlay" id="deleteModal">
+  <div class="admin-modal" style="max-width:380px;text-align:center">
+    <div style="font-size:3rem;margin-bottom:12px">🗑️</div>
+    <h3 style="margin-bottom:8px">Xác nhận xóa?</h3>
+    <p style="color:var(--admin-text-muted);font-size:0.88rem;margin-bottom:24px">Hành động này không thể hoàn tác.</p>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="btn-admin btn-admin-ghost" onclick="document.getElementById('deleteModal').classList.remove('open')">Hủy</button>
+      <button class="btn-admin btn-admin-danger" onclick="confirmDelete()">Xóa</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../js/questions.js"></script>
+<script>
+  const PAGE_SIZE = 8;
+  let allQuestions = [];
+  let filtered = [];
+  let currentPage = 1;
+  let editId = null;
+  let editType = null;
+  let deleteTarget = null;
+
+  function loadAll() {
+    const db = QuestionsDB.getAll();
+    allQuestions = [
+      ...db.head.map(q => ({ ...q, _type: 'head', _answerDisplay: q.correct ? '✅ ĐÚNG' : '❌ SAI' })),
+      ...db.hand.map(q => ({ ...q, _type: 'hand', _answerDisplay: (q.answers || [])[q.correct] || '' }))
+    ];
+    applyFilter();
+  }
+
+  function applyFilter() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const game = document.getElementById('gameFilter').value;
+    const subj = document.getElementById('subjectFilter').value;
+    filtered = allQuestions.filter(q =>
+      (!search || q.question.toLowerCase().includes(search)) &&
+      (!game || q._type === game) &&
+      (!subj || q.subject === subj)
+    );
+    currentPage = 1;
+    renderTable();
+  }
+
+  function filterQuestions() { applyFilter(); }
+
+  function renderTable() {
+    const tbody = document.getElementById('qTableBody');
+    const total = Math.ceil(filtered.length / PAGE_SIZE) || 1;
+    const start = (currentPage - 1) * PAGE_SIZE;
+    const page = filtered.slice(start, start + PAGE_SIZE);
+
+    document.getElementById('pageInfo').textContent = `Trang ${currentPage} / ${total}`;
+    document.getElementById('pageNum').textContent = currentPage;
+    document.getElementById('prevBtn').disabled = currentPage <= 1;
+    document.getElementById('nextBtn').disabled = currentPage >= total;
+
+    if (page.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--admin-text-muted)">Không tìm thấy câu hỏi nào 🔍</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = page.map(q => `
+      <tr>
+        <td>${q.question}</td>
+        <td>${q._answerDisplay}</td>
+        <td><span class="admin-badge ${q._type === 'head' ? 'badge-blue' : 'badge-green'}">${q.gameType || (q._type === 'head' ? 'Nghiêng đầu' : 'Chỉ tay')}</span></td>
+        <td><span class="admin-badge badge-yellow">${q.subject || '—'}</span></td>
+        <td style="color:var(--admin-text-muted);font-size:0.82rem">${q.createdAt || '—'}</td>
+        <td style="text-align:right">
+          <button class="btn-admin btn-admin-primary" onclick="openEditModal('${q._type}', ${q.id})">✏️ Chỉnh sửa</button>
+          &nbsp;
+          <button class="btn-admin btn-admin-danger" onclick="askDelete('${q._type}', ${q.id})">🗑️ Xóa</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function changePage(dir) {
+    const total = Math.ceil(filtered.length / PAGE_SIZE) || 1;
+    currentPage = Math.max(1, Math.min(total, currentPage + dir));
+    renderTable();
+  }
+
+  // ---- Modals ----
+  function onGameTypeChange() {
+    const t = document.getElementById('mGameType').value;
+    document.getElementById('headFields').style.display = t === 'head' ? 'block' : 'none';
+    document.getElementById('handFields').style.display = t === 'hand' ? 'flex' : 'none';
+  }
+
+  function openAddModal() {
+    editId = null; editType = null;
+    document.getElementById('modalTitle').textContent = '➕ Thêm câu hỏi mới';
+    document.getElementById('mGameType').value = 'head';
+    document.getElementById('mQuestion').value = '';
+    document.getElementById('mCorrectBool').value = 'true';
+    document.getElementById('mAnsA').value = '';
+    document.getElementById('mAnsB').value = '';
+    document.getElementById('mAnsC').value = '';
+    document.getElementById('mAnsD').value = '';
+    document.getElementById('mCorrectIdx').value = '0';
+    onGameTypeChange();
+    document.getElementById('questionModal').classList.add('open');
+  }
+
+  function openEditModal(type, id) {
+    editType = type; editId = id;
+    const q = allQuestions.find(x => x.id === id && x._type === type);
+    if (!q) return;
+    document.getElementById('modalTitle').textContent = '✏️ Chỉnh sửa câu hỏi';
+    document.getElementById('mGameType').value = type;
+    document.getElementById('mQuestion').value = q.question;
+    document.getElementById('mSubject').value = q.subject || 'Toán';
+    onGameTypeChange();
+    if (type === 'head') {
+      document.getElementById('mCorrectBool').value = q.correct ? 'true' : 'false';
+    } else {
+      const ans = q.answers || ['','','',''];
+      document.getElementById('mAnsA').value = ans[0];
+      document.getElementById('mAnsB').value = ans[1];
+      document.getElementById('mAnsC').value = ans[2];
+      document.getElementById('mAnsD').value = ans[3];
+      document.getElementById('mCorrectIdx').value = q.correct;
+    }
+    document.getElementById('questionModal').classList.add('open');
+  }
+
+  function closeModal() { document.getElementById('questionModal').classList.remove('open'); }
+
+  function saveQuestion() {
+    const type = editId ? editType : document.getElementById('mGameType').value;
+    const q = document.getElementById('mQuestion').value.trim();
+    if (!q) { alert('Vui lòng nhập câu hỏi!'); return; }
+    const subject = document.getElementById('mSubject').value;
+
+    let data;
+    if (type === 'head') {
+      data = { question: q, correct: document.getElementById('mCorrectBool').value === 'true', subject };
+    } else {
+      data = {
+        question: q,
+        answers: [
+          document.getElementById('mAnsA').value.trim(),
+          document.getElementById('mAnsB').value.trim(),
+          document.getElementById('mAnsC').value.trim(),
+          document.getElementById('mAnsD').value.trim(),
+        ],
+        correct: parseInt(document.getElementById('mCorrectIdx').value),
+        subject
+      };
+    }
+
+    if (editId) {
+      QuestionsDB.updateQuestion(type, editId, data);
+    } else {
+      QuestionsDB.addQuestion(type, data);
+    }
+    closeModal();
+    loadAll();
+  }
+
+  function askDelete(type, id) {
+    deleteTarget = { type, id };
+    document.getElementById('deleteModal').classList.add('open');
+  }
+  function confirmDelete() {
+    if (deleteTarget) {
+      QuestionsDB.deleteQuestion(deleteTarget.type, deleteTarget.id);
+      deleteTarget = null;
+    }
+    document.getElementById('deleteModal').classList.remove('open');
+    loadAll();
+  }
+
+  // Close modal on overlay click
+  ['questionModal','deleteModal'].forEach(id => {
+    document.getElementById(id).addEventListener('click', e => {
+      if (e.target.id === id) document.getElementById(id).classList.remove('open');
+    });
+  });
+
+  // ---- Export / Import ----
+  function exportQuestions() {
+    const data = QuestionsDB.getAll();
+    const exportObj = {
+      version: '1.0',
+      exportedAt: new Date().toISOString(),
+      totalHead: data.head.length,
+      totalHand: data.hand.length,
+      questions: data
+    };
+    const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `gameht_questions_${new Date().toLocaleDateString('vi-VN').replace(/\//g,'-')}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importQuestions(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const obj = JSON.parse(e.target.result);
+        let importData;
+        // Support both wrapped format and raw {head:[],hand:[]}
+        if (obj.questions) {
+          importData = obj.questions;
+        } else if (obj.head && obj.hand) {
+          importData = obj;
+        } else {
+          alert('❌ File JSON không đúng định dạng!');
+          return;
+        }
+        if (!Array.isArray(importData.head) || !Array.isArray(importData.hand)) {
+          alert('❌ File không có dữ liệu head/hand hợp lệ!');
+          return;
+        }
+        const existing = QuestionsDB.getAll();
+        const action = confirm(
+          `📥 File chứa ${importData.head.length} câu Nghiêng đầu + ${importData.hand.length} câu Chỉ tay.\n\n` +
+          `Chọn OK = Gộp vào kho hiện tại (${existing.head.length + existing.hand.length} câu)\n` +
+          `Chọn Hủy = Thay thế hoàn toàn`
+        );
+        if (action) {
+          // Merge: add new questions with new IDs to avoid conflict
+          importData.head.forEach(q => QuestionsDB.addQuestion('head', q));
+          importData.hand.forEach(q => QuestionsDB.addQuestion('hand', q));
+        } else {
+          // Replace all
+          QuestionsDB.saveAll({ head: importData.head, hand: importData.hand });
+        }
+        loadAll();
+        alert(`✅ Đã nhập thành công! Kho hiện có ${QuestionsDB.getAll().head.length + QuestionsDB.getAll().hand.length} câu hỏi.`);
+      } catch {
+        alert('❌ Không thể đọc file. Vui lòng chọn file JSON hợp lệ.');
+      }
+    };
+    reader.readAsText(file);
+    // Reset input để có thể import lại cùng file
+    event.target.value = '';
+  }
+
+  loadAll();
+</script>
+</body>
+</html>

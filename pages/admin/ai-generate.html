@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Tạo câu hỏi AI | Game Cử Chỉ</title>
+  <link rel="stylesheet" href="../../css/admin.css">
+  <script src="auth.js"></script>
+  <style>
+    /* AI Generate specific */
+    .gen-form-card { background:white;border-radius:16px;padding:24px;border:1px solid var(--admin-border);margin-bottom:20px; }
+    .gen-form-card h4 { font-size:0.95rem;font-weight:800;color:var(--admin-text);margin-bottom:18px;display:flex;align-items:center;gap:8px; }
+
+    .param-grid { display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px; }
+    .param-grid .full { grid-column:1/-1; }
+
+    .topic-chips { display:flex;flex-wrap:wrap;gap:8px;margin-top:8px; }
+    .topic-chip {
+      padding:5px 14px;border-radius:20px;font-size:0.8rem;font-weight:700;
+      cursor:pointer;border:1.5px solid var(--admin-border);
+      background:white;color:var(--admin-text-muted);transition:all 0.2s;
+    }
+    .topic-chip:hover,.topic-chip.active { background:var(--admin-accent);color:white;border-color:var(--admin-accent); }
+
+    /* Result area */
+    .gen-result-area {
+      background:var(--admin-bg);border-radius:12px;min-height:200px;
+      padding:16px;border:1.5px solid var(--admin-border);
+      font-size:0.88rem;line-height:1.7;color:var(--admin-text);
+      max-height:450px;overflow-y:auto;
+    }
+    .gen-result-area.loading { display:flex;align-items:center;justify-content:center;gap:12px;color:var(--admin-text-muted); }
+
+    /* Question card in result */
+    .q-card {
+      background:white;border-radius:12px;padding:16px;margin-bottom:12px;
+      border:1.5px solid var(--admin-border);transition:box-shadow 0.2s;
+    }
+    .q-card:hover { box-shadow:0 2px 12px rgba(0,0,0,0.08); }
+    .q-card-header { display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px; }
+    .q-num { font-size:0.72rem;font-weight:800;color:var(--admin-text-muted);min-width:28px; }
+    .q-text { font-weight:700;color:var(--admin-text);flex:1;line-height:1.4; }
+    .q-actions { display:flex;gap:6px;flex-shrink:0; }
+    .q-answers { display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px; }
+    .q-ans {
+      padding:6px 12px;border-radius:8px;font-size:0.82rem;font-weight:600;
+      background:var(--admin-bg);border:1px solid var(--admin-border);
+    }
+    .q-ans.correct { background:#ECFDF5;border-color:#A7F3D0;color:#047857;font-weight:800; }
+    .q-ans-bool { display:flex;gap:8px;margin-top:8px; }
+    .q-bool-badge { padding:5px 16px;border-radius:8px;font-size:0.82rem;font-weight:700; }
+    .q-bool-badge.true { background:#ECFDF5;color:#047857;border:1px solid #A7F3D0; }
+    .q-bool-badge.false { background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA; }
+
+    /* Progress */
+    .gen-progress {
+      display:none;align-items:center;gap:16px;padding:16px;
+      background:linear-gradient(135deg,#EFF6FF,#F0FDF4);
+      border-radius:12px;border:1.5px solid #BFDBFE;margin-bottom:16px;
+    }
+    .gen-progress.show { display:flex; }
+    .spinner { width:24px;height:24px;border:3px solid #BFDBFE;border-top-color:var(--admin-accent);border-radius:50%;animation:spin 0.8s linear infinite;flex-shrink:0; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    /* Stats bar */
+    .gen-stats { display:flex;gap:16px;margin-bottom:16px;flex-wrap:wrap; }
+    .gen-stat { background:white;border-radius:10px;padding:10px 18px;border:1px solid var(--admin-border);font-size:0.82rem;font-weight:700;color:var(--admin-text-muted); }
+    .gen-stat span { color:var(--admin-text);font-size:1rem;font-weight:900;margin-left:6px; }
+
+    .no-key-warn {
+      background:#FEF3C7;border:1.5px solid #FCD34D;border-radius:12px;
+      padding:16px;text-align:center;font-size:0.88rem;font-weight:700;color:#92400E;
+    }
+  </style>
+</head>
+<body>
+<div class="admin-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-icon">🎮</span>
+      <div class="brand-title">Hệ thống Game<br>cử chỉ</div>
+      <div class="brand-sub">EduGame Admin v2.0</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Chính</div>
+      <a href="index.html" class="nav-item"><span class="nav-icon">🏠</span> Tổng quan</a>
+      <a href="#" class="nav-item"><span class="nav-icon">🎮</span> Quản lý Game</a>
+      <div class="sidebar-section-label">Nội dung</div>
+      <a href="questions.html" class="nav-item"><span class="nav-icon">📝</span> Kho câu hỏi</a>
+      <a href="ai-generate.html" class="nav-item active"><span class="nav-icon">🤖</span> Tạo câu hỏi AI <span class="nav-badge">Mới</span></a>
+      <a href="#" class="nav-item"><span class="nav-icon">👥</span> Thống kê người chơi</a>
+      <div class="sidebar-section-label">Hệ thống</div>
+      <a href="api-config.html" class="nav-item"><span class="nav-icon">🔑</span> Cấu hình API</a>
+      <a href="settings.html" class="nav-item"><span class="nav-icon">⚙️</span> Cài đặt hệ thống</a>
+      <a href="../../index.html" class="nav-item"><span class="nav-icon">↩️</span> Về trang chơi</a>
+    </nav>
+    <div class="sidebar-footer">Đăng nhập: Admin</div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div class="page-title">🤖 Tạo câu hỏi bằng AI</div>
+      <div class="topbar-right">
+        <a href="api-config.html" class="btn-admin btn-admin-ghost" id="apiStatusBtn">🔑 Cấu hình API</a>
+        <div class="admin-user"><div class="admin-avatar">👤</div><span>Admin ▾</span></div>
+      </div>
+    </div>
+
+    <div class="admin-page">
+
+      <!-- No key warning -->
+      <div class="no-key-warn" id="noKeyWarn" style="display:none;margin-bottom:20px">
+        ⚠️ Chưa có API key! <a href="api-config.html" style="color:#92400E;font-weight:900;text-decoration:underline">Vào Cấu hình API để thêm Gemini API key →</a>
+      </div>
+
+      <div style="display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start">
+
+        <!-- LEFT: Config panel -->
+        <div>
+          <div class="gen-form-card">
+            <h4>⚙️ Tham số tạo câu hỏi</h4>
+
+            <div style="margin-bottom:14px">
+              <label class="admin-label">Loại game *</label>
+              <select class="admin-input" id="genGameType" onchange="onGameTypeChange()">
+                <option value="head">🤔 Nghiêng đầu (Đúng/Sai)</option>
+                <option value="hand">👆 Chỉ tay (4 đáp án A/B/C/D)</option>
+              </select>
+            </div>
+
+            <div style="margin-bottom:14px">
+              <label class="admin-label">Môn học / Chủ đề *</label>
+              <input class="admin-input" id="genSubject" type="text" placeholder="Ví dụ: Toán lớp 5, Địa lý Việt Nam...">
+              <div class="topic-chips" id="topicChips">
+                <div class="topic-chip" onclick="selectTopic(this,'Toán')">📐 Toán</div>
+                <div class="topic-chip" onclick="selectTopic(this,'Lý')">⚡ Lý</div>
+                <div class="topic-chip" onclick="selectTopic(this,'Hóa')">🧪 Hóa</div>
+                <div class="topic-chip" onclick="selectTopic(this,'Sinh học')">🌿 Sinh</div>
+                <div class="topic-chip" onclick="selectTopic(this,'Địa lý')">🌍 Địa lý</div>
+                <div class="topic-chip" onclick="selectTopic(this,'Lịch sử')">📜 Lịch sử</div>
+                <div class="topic-chip" onclick="selectTopic(this,'Tiếng Anh')">🇬🇧 Anh</div>
+                <div class="topic-chip" onclick="selectTopic(this,'Khoa học')">🔬 KH</div>
+                <div class="topic-chip" onclick="selectTopic(this,'Tin học')">💻 Tin học</div>
+              </div>
+            </div>
+
+            <div style="margin-bottom:14px">
+              <label class="admin-label">Số lượng câu hỏi</label>
+              <div style="display:flex;gap:8px;align-items:center">
+                <input class="admin-input" type="number" id="genCount" value="5" min="1" max="20" style="max-width:80px">
+                <span style="font-size:0.82rem;color:var(--admin-text-muted)">câu (tối đa 20)</span>
+              </div>
+            </div>
+
+            <div style="margin-bottom:14px">
+              <label class="admin-label">Mức độ khó</label>
+              <select class="admin-input" id="genDifficulty">
+                <option value="dễ">😊 Dễ (tiểu học, lớp 1-5)</option>
+                <option value="trung bình" selected>📚 Trung bình (lớp 6-9)</option>
+                <option value="khó">🎓 Khó (lớp 10-12, đại học)</option>
+                <option value="hỗn hợp">🎲 Hỗn hợp (tất cả mức độ)</option>
+              </select>
+            </div>
+
+            <div style="margin-bottom:18px" id="extraPromptWrap">
+              <label class="admin-label">Yêu cầu thêm (tuỳ chọn)</label>
+              <textarea class="admin-input" id="genExtra" rows="3"
+                placeholder="Ví dụ: Tập trung vào phép nhân chia, câu hỏi thực tế..."
+                style="resize:vertical"></textarea>
+            </div>
+
+            <!-- Generate button -->
+            <button class="btn-admin btn-admin-primary btn-admin-lg"
+              onclick="generateQuestions()" id="genBtn" style="width:100%">
+              ✨ Tạo câu hỏi bằng AI
+            </button>
+          </div>
+
+          <!-- Quick actions -->
+          <div class="gen-form-card">
+            <h4>⚡ Tạo nhanh theo bộ</h4>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <button class="btn-admin btn-admin-ghost" style="width:100%;justify-content:flex-start;gap:10px" onclick="quickGenerate('head','Toán','dễ',5)">📐 5 câu Toán cơ bản (Đúng/Sai)</button>
+              <button class="btn-admin btn-admin-ghost" style="width:100%;justify-content:flex-start;gap:10px" onclick="quickGenerate('hand','Địa lý','trung bình',5)">🌍 5 câu Địa lý (4 đáp án)</button>
+              <button class="btn-admin btn-admin-ghost" style="width:100%;justify-content:flex-start;gap:10px" onclick="quickGenerate('hand','Lịch sử Việt Nam','trung bình',5)">📜 5 câu Lịch sử VN (4 đáp án)</button>
+              <button class="btn-admin btn-admin-ghost" style="width:100%;justify-content:flex-start;gap:10px" onclick="quickGenerate('head','Khoa học tự nhiên','khó',8)">🔬 8 câu Khoa học (Đúng/Sai)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Result panel -->
+        <div>
+          <!-- Progress -->
+          <div class="gen-progress" id="genProgress">
+            <div class="spinner"></div>
+            <div>
+              <div style="font-weight:800;font-size:0.9rem;color:var(--admin-accent)" id="progressText">Đang gọi API Gemini...</div>
+              <div style="font-size:0.78rem;color:var(--admin-text-muted);margin-top:2px" id="progressSub">Vui lòng chờ, AI đang soạn câu hỏi</div>
+            </div>
+          </div>
+
+          <!-- Stats bar -->
+          <div class="gen-stats" id="genStats" style="display:none">
+            <div class="gen-stat">Loại game: <span id="statType">—</span></div>
+            <div class="gen-stat">Câu tạo ra: <span id="statCount">0</span></div>
+            <div class="gen-stat">Chủ đề: <span id="statSubject">—</span></div>
+          </div>
+
+          <!-- Action bar (visible when has results) -->
+          <div id="actionBar" style="display:none;margin-bottom:16px;display:none;gap:10px;flex-wrap:wrap">
+            <button class="btn-admin btn-admin-success btn-admin-lg" onclick="saveAllToBank()">
+              💾 Lưu tất cả vào kho câu hỏi (<span id="saveCount">0</span> câu)
+            </button>
+            <button class="btn-admin btn-admin-primary btn-admin-lg" onclick="exportGeneratedJSON()" title="Xuất file JSON gửi cho học sinh">
+              📤 Xuất JSON gửi học sinh
+            </button>
+            <button class="btn-admin btn-admin-ghost" onclick="clearResults()">🗑️ Xóa kết quả</button>
+            <button class="btn-admin btn-admin-primary" onclick="generateQuestions()">🔄 Tạo thêm</button>
+          </div>
+
+          <!-- Result area -->
+          <div class="gen-result-area" id="genResult">
+            <div style="text-align:center;color:var(--admin-text-muted);padding:40px 20px">
+              <div style="font-size:3rem;margin-bottom:12px">🤖</div>
+              <div style="font-size:1rem;font-weight:700;margin-bottom:8px">Sẵn sàng tạo câu hỏi</div>
+              <div style="font-size:0.85rem">Chọn môn học, số lượng và nhấn <strong>"Tạo câu hỏi bằng AI"</strong></div>
+            </div>
+          </div>
+
+          <!-- Save notification -->
+          <div id="savedAllNote" style="display:none;margin-top:14px;padding:14px 20px;background:#ECFDF5;border:1.5px solid #A7F3D0;border-radius:12px;color:#047857;font-weight:700">
+            ✅ Đã lưu tất cả câu hỏi vào kho!
+            <a href="questions.html" style="color:#047857;margin-left:8px;text-decoration:underline">Xem kho câu hỏi →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../../js/questions.js"></script>
+<script>
+  let generatedQuestions = [];
+  let currentGameType = 'head';
+
+  // Check API key
+  function checkApiKey() {
+    const cfg = JSON.parse(localStorage.getItem('gameht_api') || '{}');
+    const hasKey = !!(cfg.geminiKey && cfg.geminiKey.length > 10);
+    document.getElementById('noKeyWarn').style.display = hasKey ? 'none' : 'block';
+    return cfg;
+  }
+  checkApiKey();
+
+  function onGameTypeChange() {
+    currentGameType = document.getElementById('genGameType').value;
+  }
+
+  function selectTopic(el, topic) {
+    document.querySelectorAll('.topic-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('genSubject').value = topic;
+  }
+
+  function quickGenerate(gameType, subject, difficulty, count) {
+    document.getElementById('genGameType').value = gameType;
+    document.getElementById('genSubject').value = subject;
+    document.getElementById('genDifficulty').value = difficulty;
+    document.getElementById('genCount').value = count;
+    currentGameType = gameType;
+    generateQuestions();
+  }
+
+  async function generateQuestions() {
+    const apiCfg = checkApiKey();
+    if (!apiCfg.geminiKey) return;
+
+    const subject = document.getElementById('genSubject').value.trim();
+    if (!subject) { alert('Vui lòng nhập môn học hoặc chủ đề!'); return; }
+
+    const gameType = document.getElementById('genGameType').value;
+    const count = Math.min(parseInt(document.getElementById('genCount').value) || 5, 20);
+    const difficulty = document.getElementById('genDifficulty').value;
+    const extra = document.getElementById('genExtra').value.trim();
+    currentGameType = gameType;
+
+    // UI Loading
+    setLoading(true);
+
+    const isHead = gameType === 'head';
+    const lang = apiCfg.genLanguage || 'vi';
+    const langNote = lang === 'vi' ? 'Tất cả bằng tiếng Việt.' : 'All in English.';
+
+    const prompt = isHead
+      ? buildHeadPrompt(subject, count, difficulty, extra, langNote)
+      : buildHandPrompt(subject, count, difficulty, extra, langNote);
+
+    try {
+      const model = apiCfg.geminiModel || 'gemini-2.0-flash';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiCfg.geminiKey}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.7, maxOutputTokens: 4096 }
+        })
+      });
+      const data = await res.json();
+
+      if (data.error) throw new Error(data.error.message);
+      if (!data.candidates?.[0]?.content?.parts?.[0]?.text) throw new Error('Không có nội dung phản hồi từ AI.');
+
+      const rawText = data.candidates[0].content.parts[0].text;
+
+      // Parse questions
+      const questions = isHead
+        ? parseHeadQuestions(rawText, subject)
+        : parseHandQuestions(rawText, subject);
+
+      if (questions.length === 0) throw new Error('Không thể phân tích câu hỏi từ AI. Thử lại hoặc điều chỉnh prompt.');
+
+      generatedQuestions = questions;
+      renderResults(questions, gameType, subject);
+    } catch (e) {
+      setLoading(false);
+      showError(e.message);
+    }
+  }
+
+  function buildHeadPrompt(subject, count, difficulty, extra, langNote) {
+    return `Bạn là giáo viên soạn câu hỏi trắc nghiệm ĐÚNG/SAI để dùng trong trò chơi giáo dục.
+
+Yêu cầu:
+- Môn học/Chủ đề: ${subject}
+- Số lượng: ${count} câu
+- Mức độ khó: ${difficulty}
+- ${extra ? 'Yêu cầu thêm: ' + extra : ''}
+- ${langNote}
+- Mỗi câu phải ngắn gọn (dưới 80 ký tự), rõ ràng, chính xác.
+- Cân bằng câu ĐÚNG và SAI (khoảng 50-50).
+
+Trả lời ĐÚNG theo định dạng JSON sau (chỉ JSON thuần, không có markdown, không có \`\`\`):
+[
+  {"question": "Nội dung câu hỏi?", "correct": true},
+  {"question": "Nội dung câu hỏi?", "correct": false}
+]`;
+  }
+
+  function buildHandPrompt(subject, count, difficulty, extra, langNote) {
+    return `Bạn là giáo viên soạn câu hỏi trắc nghiệm 4 lựa chọn A/B/C/D để dùng trong trò chơi giáo dục.
+
+Yêu cầu:
+- Môn học/Chủ đề: ${subject}
+- Số lượng: ${count} câu
+- Mức độ khó: ${difficulty}
+- ${extra ? 'Yêu cầu thêm: ' + extra : ''}
+- ${langNote}
+- Mỗi câu hỏi ngắn gọn (dưới 100 ký tự).
+- Mỗi đáp án ngắn (dưới 40 ký tự).
+- Cân bằng đáp án đúng ở các vị trí 0,1,2,3.
+
+Trả lời ĐÚNG theo định dạng JSON sau (chỉ JSON thuần, không có markdown, không có \`\`\`):
+[
+  {
+    "question": "Câu hỏi?",
+    "answers": ["Đáp án A", "Đáp án B", "Đáp án C", "Đáp án D"],
+    "correct": 0
+  }
+]`;
+  }
+
+  function parseHeadQuestions(text, subject) {
+    try {
+      // Clean markdown code blocks if present
+      const clean = text.replace(/```json\n?/g,'').replace(/```\n?/g,'').trim();
+      const arr = JSON.parse(clean);
+      return arr
+        .filter(q => q.question && typeof q.correct === 'boolean')
+        .map(q => ({ ...q, subject, _type: 'head' }));
+    } catch {
+      // Fallback: try to extract JSON array
+      const match = text.match(/\[[\s\S]*\]/);
+      if (match) {
+        try {
+          const arr = JSON.parse(match[0]);
+          return arr.filter(q => q.question && typeof q.correct === 'boolean').map(q => ({ ...q, subject, _type: 'head' }));
+        } catch {}
+      }
+      return [];
+    }
+  }
+
+  function parseHandQuestions(text, subject) {
+    try {
+      const clean = text.replace(/```json\n?/g,'').replace(/```\n?/g,'').trim();
+      const arr = JSON.parse(clean);
+      return arr
+        .filter(q => q.question && Array.isArray(q.answers) && q.answers.length === 4 && typeof q.correct === 'number')
+        .map(q => ({ ...q, subject, _type: 'hand' }));
+    } catch {
+      const match = text.match(/\[[\s\S]*\]/);
+      if (match) {
+        try {
+          const arr = JSON.parse(match[0]);
+          return arr.filter(q => q.question && Array.isArray(q.answers) && q.answers.length === 4).map(q => ({ ...q, subject, _type: 'hand' }));
+        } catch {}
+      }
+      return [];
+    }
+  }
+
+  function renderResults(questions, gameType, subject) {
+    setLoading(false);
+
+    // Stats
+    document.getElementById('genStats').style.display = 'flex';
+    document.getElementById('statType').textContent = gameType === 'head' ? '🤔 Nghiêng đầu' : '👆 Chỉ tay';
+    document.getElementById('statCount').textContent = questions.length;
+    document.getElementById('statSubject').textContent = subject;
+
+    // Action bar
+    const bar = document.getElementById('actionBar');
+    bar.style.display = 'flex';
+    document.getElementById('saveCount').textContent = questions.length;
+
+    // Render cards
+    const resultEl = document.getElementById('genResult');
+    if (questions.length === 0) {
+      resultEl.innerHTML = `<div style="text-align:center;padding:40px;color:var(--admin-red)">❌ Không tạo được câu hỏi. Thử điều chỉnh yêu cầu.</div>`;
+      return;
+    }
+
+    resultEl.innerHTML = questions.map((q, i) => {
+      if (gameType === 'head') {
+        return `
+          <div class="q-card">
+            <div class="q-card-header">
+              <span class="q-num">Câu ${i+1}</span>
+              <span class="q-text">${q.question}</span>
+              <div class="q-actions">
+                <button class="btn-admin btn-admin-primary" style="padding:4px 10px;font-size:0.75rem" onclick="saveSingle(${i})">💾 Lưu</button>
+                <button class="btn-admin btn-admin-danger" style="padding:4px 10px;font-size:0.75rem" onclick="removeQ(${i})">✕</button>
+              </div>
+            </div>
+            <div class="q-ans-bool">
+              <span class="q-bool-badge ${q.correct}">✅ ĐÚNG${q.correct ? ' ← Đáp án' : ''}</span>
+              <span class="q-bool-badge ${!q.correct}">❌ SAI${!q.correct ? ' ← Đáp án' : ''}</span>
+            </div>
+            <div style="font-size:0.72rem;color:var(--admin-text-muted);margin-top:8px">📚 ${q.subject}</div>
+          </div>
+        `;
+      } else {
+        const letters = ['A','B','C','D'];
+        return `
+          <div class="q-card">
+            <div class="q-card-header">
+              <span class="q-num">Câu ${i+1}</span>
+              <span class="q-text">${q.question}</span>
+              <div class="q-actions">
+                <button class="btn-admin btn-admin-primary" style="padding:4px 10px;font-size:0.75rem" onclick="saveSingle(${i})">💾 Lưu</button>
+                <button class="btn-admin btn-admin-danger" style="padding:4px 10px;font-size:0.75rem" onclick="removeQ(${i})">✕</button>
+              </div>
+            </div>
+            <div class="q-answers">
+              ${q.answers.map((a, ai) => `<div class="q-ans ${ai === q.correct ? 'correct' : ''}">${letters[ai]}. ${a}${ai === q.correct ? ' ✓' : ''}</div>`).join('')}
+            </div>
+            <div style="font-size:0.72rem;color:var(--admin-text-muted);margin-top:8px">📚 ${q.subject}</div>
+          </div>
+        `;
+      }
+    }).join('');
+  }
+
+  function setLoading(on) {
+    document.getElementById('genProgress').classList.toggle('show', on);
+    document.getElementById('genBtn').disabled = on;
+    document.getElementById('genBtn').textContent = on ? '⏳ Đang tạo...' : '✨ Tạo câu hỏi bằng AI';
+    if (on) {
+      document.getElementById('genResult').innerHTML = '';
+      document.getElementById('genStats').style.display = 'none';
+      document.getElementById('actionBar').style.display = 'none';
+      // Animate progress text
+      const msgs = ['Đang gọi API Gemini...', 'AI đang soạn câu hỏi...', 'Đang xử lý kết quả...', 'Sắp xong rồi...'];
+      let mi = 0;
+      window._progTimer = setInterval(() => {
+        document.getElementById('progressText').textContent = msgs[mi % msgs.length];
+        mi++;
+      }, 1500);
+    } else {
+      clearInterval(window._progTimer);
+    }
+  }
+
+  function showError(msg) {
+    document.getElementById('genResult').innerHTML = `
+      <div style="text-align:center;padding:40px;color:var(--admin-red)">
+        <div style="font-size:2.5rem;margin-bottom:12px">❌</div>
+        <div style="font-weight:800;margin-bottom:8px">Có lỗi xảy ra</div>
+        <div style="font-size:0.85rem;color:var(--admin-text-muted)">${msg}</div>
+        <button class="btn-admin btn-admin-ghost" style="margin-top:16px" onclick="generateQuestions()">🔄 Thử lại</button>
+      </div>
+    `;
+  }
+
+  function removeQ(idx) {
+    generatedQuestions.splice(idx, 1);
+    renderResults(generatedQuestions, document.getElementById('genGameType').value, document.getElementById('genSubject').value);
+  }
+
+  function saveSingle(idx) {
+    const q = generatedQuestions[idx];
+    QuestionsDB.addQuestion(q._type, q);
+    // Mark saved
+    const cards = document.querySelectorAll('.q-card');
+    if (cards[idx]) {
+      cards[idx].style.background = '#ECFDF5';
+      cards[idx].style.borderColor = '#A7F3D0';
+      const btns = cards[idx].querySelectorAll('.btn-admin-primary');
+      if (btns[0]) { btns[0].textContent = '✅ Đã lưu'; btns[0].disabled = true; }
+    }
+  }
+
+  function saveAllToBank() {
+    generatedQuestions.forEach(q => QuestionsDB.addQuestion(q._type, q));
+    generatedQuestions = [];
+    document.getElementById('savedAllNote').style.display = 'block';
+    document.getElementById('actionBar').style.display = 'none';
+    setTimeout(() => document.getElementById('savedAllNote').style.display = 'none', 5000);
+  }
+
+  function clearResults() {
+    generatedQuestions = [];
+    document.getElementById('genResult').innerHTML = `<div style="text-align:center;color:var(--admin-text-muted);padding:40px 20px">
+      <div style="font-size:3rem;margin-bottom:12px">🤖</div>
+      <div style="font-size:1rem;font-weight:700;margin-bottom:8px">Sẵn sàng tạo câu hỏi</div>
+      <div style="font-size:0.85rem">Chọn môn học, số lượng và nhấn <strong>"Tạo câu hỏi bằng AI"</strong></div>
+    </div>`;
+    document.getElementById('genStats').style.display = 'none';
+    document.getElementById('actionBar').style.display = 'none';
+  }
+
+  // Xuất câu hỏi AI vừa tạo ra file JSON gửi cho học sinh
+  function exportGeneratedJSON() {
+    if (generatedQuestions.length === 0) return;
+    const headQs = generatedQuestions.filter(q => q._type === 'head');
+    const handQs = generatedQuestions.filter(q => q._type === 'hand');
+    const subject = document.getElementById('genSubject').value.trim() || 'AI';
+    const exportObj = {
+      version: '1.0',
+      exportedAt: new Date().toISOString(),
+      source: 'AI Generated',
+      subject: subject,
+      totalHead: headQs.length,
+      totalHand: handQs.length,
+      questions: { head: headQs, hand: handQs }
+    };
+    const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const safeName = subject.replace(/[^a-z0-9\u00C0-\u024F\s]/gi, '').replace(/\s+/g, '_').slice(0, 30);
+    a.download = `gameht_AI_${safeName}_${new Date().toLocaleDateString('vi-VN').replace(/\//g,'-')}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    // Show toast
+    const bar = document.getElementById('actionBar');
+    const note = document.createElement('div');
+    note.style.cssText = 'background:#ECFDF5;border:1.5px solid #A7F3D0;border-radius:10px;padding:10px 16px;font-size:0.85rem;font-weight:700;color:#047857;width:100%';
+    note.innerHTML = `✅ Đã xuất file JSON (${generatedQuestions.length} câu)! Gửi file này cho học sinh → Học sinh bấm 📥 Nhập câu hỏi ở trang chủ game.`;
+    bar.appendChild(note);
+    setTimeout(() => note.remove(), 5000);
+  }
+</script>
+</body>
+</html>

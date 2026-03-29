@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nghiêng Đầu Giải Đố! - Game play</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/game-head.css">
+</head>
+<body style="display:flex;flex-direction:column;height:100vh;">
+
+  <!-- Result flash -->
+  <div class="result-flash" id="resultFlash"></div>
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-section score">
+      <span class="topbar-label">ĐIỂM</span>
+      <span class="topbar-val" id="scoreVal">0</span>
+    </div>
+    <div class="topbar-section progress-section">
+      <div class="top-info">
+        <span id="questionLabel">Câu hỏi 1/15</span>
+        <span style="color:rgba(255,255,255,0.3)">|</span>
+        <span>Thời gian</span>
+      </div>
+      <div class="seg-bar" id="segBar"></div>
+    </div>
+    <div class="topbar-section timer-section">
+      <div class="timer-ring">
+        <svg width="64" height="64" viewBox="0 0 64 64">
+          <circle class="track" cx="32" cy="32" r="27" />
+          <circle class="progress" id="timerCircle" cx="32" cy="32" r="27"
+            stroke-dasharray="169.6" stroke-dashoffset="0" />
+        </svg>
+        <span class="timer-number" id="timerNum">10</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Question bar -->
+  <div class="question-bar">
+    <div class="question-text" id="questionText">Đang tải câu hỏi...</div>
+  </div>
+
+  <!-- Main game area -->
+  <div class="game-area">
+    <!-- Wrong panel -->
+    <div class="choice-panel choice-wrong" id="panelWrong">
+      <span class="choice-icon">✕</span>
+      <span class="choice-label">SAI</span>
+    </div>
+
+    <!-- Camera panel -->
+    <div class="camera-panel" id="cameraPanel">
+      <video id="gameVideo" autoplay muted playsinline></video>
+
+      <!-- Head tracking ring -->
+      <div class="head-circle" id="headCircle">
+        <svg class="hold-ring" id="holdRing" viewBox="0 0 240 240">
+          <circle class="hold-track" cx="120" cy="120" r="110" />
+          <circle class="hold-fill" id="holdFill" cx="120" cy="120" r="110"
+            stroke-dasharray="691.2" stroke-dashoffset="691.2" />
+        </svg>
+        <span class="circle-arrow top">∧</span>
+        <span class="circle-arrow bottom">∨</span>
+        <span class="circle-arrow left" id="arrowLeft">‹</span>
+        <span class="circle-arrow right" id="arrowRight">›</span>
+      </div>
+
+      <!-- Feedback overlay -->
+      <div class="feedback-overlay" id="feedbackOverlay"></div>
+
+      <!-- Camera off -->
+      <div class="cam-off-msg" id="camOffMsg" style="display:none">
+        <span class="cam-icon">📷</span>
+        Camera không khả dụng.<br>Chơi bằng bàn phím: ← SAI | → ĐÚNG
+      </div>
+
+      <!-- Tilt hint -->
+      <div class="tilt-indicator" id="tiltHint">Nghiêng trái/phải để chọn</div>
+    </div>
+
+    <!-- Correct panel -->
+    <div class="choice-panel choice-correct" id="panelCorrect">
+      <span class="choice-icon">✓</span>
+      <span class="choice-label">ĐÚNG</span>
+    </div>
+  </div>
+
+  <!-- Status bar -->
+  <div class="status-bar">
+    <div class="status-dot" id="statusDot"></div>
+    <span id="statusText">Đang khởi động camera...</span>
+    <span style="opacity:0.4">|</span>
+    <span>Phím tắt: ← Sai &nbsp; → Đúng &nbsp; ESC Thoát</span>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+  <script src="../js/questions.js"></script>
+  <script src="../js/head-game.js"></script>
+</body>
+</html>

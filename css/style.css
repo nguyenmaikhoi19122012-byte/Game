@@ -1,0 +1,265 @@
+/* ===== GLOBAL STYLES ===== */
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@700;800&display=swap');
+
+:root {
+  --blue: #1565C0;
+  --blue-light: #1E88E5;
+  --blue-dark: #0D47A1;
+  --green: #2E7D32;
+  --green-light: #43A047;
+  --red: #C62828;
+  --red-light: #E53935;
+  --yellow: #F9A825;
+  --yellow-light: #FDD835;
+  --purple: #6A1B9A;
+  --purple-light: #8E24AA;
+  --orange: #E65100;
+  --orange-light: #F57C00;
+  --white: #FFFFFF;
+  --gray-100: #F5F7FA;
+  --gray-200: #E8ECF0;
+  --gray-300: #CDD3DB;
+  --gray-500: #8D99AE;
+  --gray-700: #444D5A;
+  --gray-900: #1A1F2E;
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.12);
+  --shadow-md: 0 4px 20px rgba(0,0,0,0.18);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,0.24);
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 32px;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%; height: 100%;
+  font-family: 'Nunito', sans-serif;
+  overflow: hidden;
+  background: var(--blue);
+  color: var(--white);
+}
+
+body { display: flex; flex-direction: column; }
+
+/* ===== BUTTONS ===== */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 14px 32px; border: none; border-radius: var(--radius-lg);
+  font-family: 'Nunito', sans-serif; font-size: 1.1rem; font-weight: 800;
+  cursor: pointer; transition: var(--transition);
+  text-decoration: none; letter-spacing: 0.3px;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.25);
+  position: relative; overflow: hidden;
+}
+
+.btn::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(rgba(255,255,255,0.15), transparent);
+  border-radius: inherit;
+}
+
+.btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 rgba(0,0,0,0.25); }
+.btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+
+.btn-green { background: linear-gradient(135deg, #43A047, #2E7D32); color: white; }
+.btn-orange { background: linear-gradient(135deg, #FB8C00, #E65100); color: white; }
+.btn-purple { background: linear-gradient(135deg, #AB47BC, #6A1B9A); color: white; }
+.btn-blue { background: linear-gradient(135deg, #1E88E5, #0D47A1); color: white; }
+.btn-cyan { background: linear-gradient(135deg, #26C6DA, #0097A7); color: white; }
+.btn-gray { background: linear-gradient(135deg, #78909C, #546E7A); color: white; }
+.btn-red { background: linear-gradient(135deg, #EF5350, #C62828); color: white; }
+
+.btn-lg { padding: 18px 48px; font-size: 1.25rem; }
+.btn-sm { padding: 8px 20px; font-size: 0.9rem; }
+
+/* ===== BADGE / PILL ===== */
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 4px 14px; border-radius: 50px;
+  font-size: 0.8rem; font-weight: 700;
+}
+
+/* ===== CARD ===== */
+.card {
+  background: rgba(255,255,255,0.12);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: var(--radius-md);
+  padding: 20px;
+}
+
+/* ===== ANIMATED BACKGROUND (trang chủ) ===== */
+.bg-pattern {
+  background: linear-gradient(135deg, #1565C0 0%, #1976D2 40%, #0288D1 100%);
+  position: relative; overflow: hidden;
+}
+
+.bg-icon {
+  position: absolute; opacity: 0.1;
+  font-size: 2.5rem; user-select: none; pointer-events: none;
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-15px) rotate(5deg); }
+}
+
+/* ===== TIMER CIRCLE ===== */
+.timer-ring { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+.timer-ring svg { transform: rotate(-90deg); }
+.timer-ring circle { fill: none; stroke-width: 5; transition: stroke-dashoffset 1s linear; }
+.timer-ring .track { stroke: rgba(255,255,255,0.2); }
+.timer-ring .progress { stroke: #29B6F6; stroke-linecap: round; }
+.timer-number {
+  position: absolute; font-size: 1.5rem; font-weight: 900;
+  color: white; line-height: 1;
+}
+
+/* ===== PROGRESS BAR ===== */
+.progress-bar-wrap {
+  width: 100%; height: 10px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 10px; overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%; border-radius: 10px;
+  background: linear-gradient(90deg, #29B6F6, #1E88E5);
+  transition: width 0.3s ease;
+}
+
+/* ===== HOLD PROGRESS (hand game confirm) ===== */
+.hold-progress-wrap {
+  width: 120px; height: 8px;
+  background: rgba(255,255,255,0.3);
+  border-radius: 8px; overflow: hidden;
+  margin-top: 6px;
+}
+.hold-progress-fill {
+  height: 100%; width: 0%;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #A5D6A7, #43A047);
+  transition: width 0.1s linear;
+}
+
+/* ===== PULSE ANIMATION ===== */
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+@keyframes bounce-in {
+  0% { transform: scale(0.3); opacity: 0; }
+  60% { transform: scale(1.1); opacity: 1; }
+  80% { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+
+@keyframes slide-up {
+  from { transform: translateY(30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 15px rgba(41,182,246,0.5); }
+  50% { box-shadow: 0 0 35px rgba(41,182,246,0.9); }
+}
+
+/* ===== FLASH OVERLAY ===== */
+.flash-correct { animation: flash-green 0.6s ease; }
+.flash-wrong { animation: flash-red 0.6s ease; }
+
+@keyframes flash-green {
+  0% { background: rgba(67,160,71,0); }
+  30% { background: rgba(67,160,71,0.35); }
+  100% { background: rgba(67,160,71,0); }
+}
+@keyframes flash-red {
+  0% { background: rgba(229,57,53,0); }
+  30% { background: rgba(229,57,53,0.35); }
+  100% { background: rgba(229,57,53,0); }
+}
+
+/* ===== TOGGLE SWITCH ===== */
+.toggle-wrap { display: flex; align-items: center; gap: 10px; }
+.toggle { position: relative; width: 52px; height: 28px; }
+.toggle input { display: none; }
+.toggle-slider {
+  position: absolute; inset: 0;
+  background: #ccc; border-radius: 50px;
+  cursor: pointer; transition: 0.3s;
+}
+.toggle-slider::before {
+  content: ''; position: absolute;
+  width: 22px; height: 22px;
+  left: 3px; top: 3px;
+  background: white; border-radius: 50%;
+  transition: 0.3s; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+.toggle input:checked + .toggle-slider { background: #43A047; }
+.toggle input:checked + .toggle-slider::before { transform: translateX(24px); }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: none; align-items: center; justify-content: center;
+}
+.modal-overlay.active { display: flex; }
+.modal-box {
+  background: white; color: var(--gray-900);
+  border-radius: var(--radius-md);
+  padding: 32px; width: 90%; max-width: 500px;
+  animation: bounce-in 0.4s ease;
+  box-shadow: var(--shadow-lg);
+}
+.modal-box h3 { font-size: 1.4rem; font-weight: 800; margin-bottom: 20px; color: var(--blue-dark); }
+
+/* ===== FORM ELEMENTS ===== */
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-weight: 700; margin-bottom: 6px; color: var(--gray-700); font-size: 0.9rem; }
+.form-control {
+  width: 100%; padding: 10px 16px;
+  border: 2px solid var(--gray-200);
+  border-radius: var(--radius-sm);
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.95rem; color: var(--gray-900);
+  transition: var(--transition);
+  background: white;
+}
+.form-control:focus { outline: none; border-color: var(--blue-light); box-shadow: 0 0 0 3px rgba(30,136,229,0.15); }
+
+select.form-control { cursor: pointer; }
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 10px; }
+
+/* ===== UTILITIES ===== */
+.text-center { text-align: center; }
+.d-flex { display: flex; }
+.align-center { align-items: center; }
+.justify-center { justify-content: center; }
+.gap-10 { gap: 10px; }
+.gap-20 { gap: 20px; }
+.mt-10 { margin-top: 10px; }
+.mt-20 { margin-top: 20px; }
+.fw-800 { font-weight: 800; }
+.fs-sm { font-size: 0.85rem; }

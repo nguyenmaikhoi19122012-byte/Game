@@ -1,0 +1,178 @@
+/* ===== HEAD GAME STYLES ===== */
+
+html, body { overflow: hidden; background: #0D47A1; }
+
+/* ---- TOPBAR ---- */
+.topbar {
+  display: flex; align-items: center;
+  background: rgba(0,0,0,0.35); backdrop-filter: blur(10px);
+  padding: 10px 24px; gap: 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+  flex-shrink: 0;
+}
+
+.topbar-label { font-size: 0.75rem; font-weight: 700; color: rgba(255,255,255,0.65); letter-spacing: 0.5px; }
+.topbar-val { font-size: 1.1rem; font-weight: 900; color: white; }
+.topbar-section { display: flex; flex-direction: column; align-items: center; }
+.topbar-section.score { align-items: flex-start; flex: 1; }
+.topbar-section.progress-section { flex: 3; }
+.topbar-section.timer-section { align-items: flex-end; }
+
+.top-info {
+  display: flex; gap: 12px; font-size: 0.78rem;
+  font-weight: 700; color: rgba(255,255,255,0.5);
+}
+
+/* Progress segment bar */
+.seg-bar {
+  display: flex; gap: 4px; width: 100%; margin-top: 4px;
+}
+.seg {
+  flex: 1; height: 8px; border-radius: 4px;
+  background: rgba(255,255,255,0.2);
+  transition: var(--transition);
+}
+.seg.correct { background: #43A047; }
+.seg.wrong { background: #E53935; }
+.seg.current { background: rgba(255,255,255,0.6); animation: pulse 1s infinite; }
+
+/* ---- QUESTION ---- */
+.question-bar {
+  background: rgba(0,0,30,0.5);
+  backdrop-filter: blur(10px);
+  margin: 0; padding: 16px 32px;
+  text-align: center; flex-shrink: 0;
+}
+.question-text {
+  font-size: clamp(1.3rem, 4vw, 2.2rem);
+  font-weight: 900; color: white;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.4);
+  line-height: 1.2;
+}
+
+/* ---- GAMEPLAY AREA ---- */
+.game-area {
+  flex: 1; display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+  gap: 0; overflow: hidden;
+}
+
+/* Choice panels */
+.choice-panel {
+  display: flex; align-items: center; justify-content: center;
+  font-size: clamp(2rem, 8vw, 4rem);
+  font-weight: 900; color: white;
+  text-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  cursor: default; position: relative;
+  transition: var(--transition);
+  border-radius: 0;
+}
+
+.choice-wrong {
+  background: linear-gradient(135deg, #C62828, #B71C1C);
+}
+.choice-correct {
+  background: linear-gradient(135deg, #2E7D32, #1B5E20);
+}
+
+.choice-panel .choice-icon {
+  position: absolute; top: 16px; right: 16px;
+  font-size: 2rem; opacity: 0.6;
+}
+.choice-panel .choice-label {
+  font-size: clamp(1.5rem, 5vw, 3.5rem);
+  letter-spacing: 2px;
+}
+
+.choice-panel.highlighted {
+  filter: brightness(1.3);
+  box-shadow: inset 0 0 60px rgba(255,255,255,0.2);
+}
+
+/* ---- CAMERA PANEL ---- */
+.camera-panel {
+  position: relative;
+  background: #000;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+
+.camera-panel video {
+  width: 100%; height: 100%; object-fit: cover;
+  transform: scaleX(-1);
+}
+
+/* Head tracking circle */
+.head-circle {
+  position: absolute;
+  width: 220px; height: 220px;
+  border: 4px solid rgba(41,182,246,0.8);
+  border-radius: 50%;
+  box-shadow: 0 0 30px rgba(41,182,246,0.5), inset 0 0 30px rgba(41,182,246,0.1);
+  animation: glow-pulse 2s infinite;
+  pointer-events: none;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Directional arrows on circle */
+.circle-arrow {
+  position: absolute; font-size: 1.4rem; color: rgba(41,182,246,0.8);
+  font-weight: 900;
+}
+.circle-arrow.top { top: -28px; left: 50%; transform: translateX(-50%); }
+.circle-arrow.bottom { bottom: -28px; left: 50%; transform: translateX(-50%); }
+.circle-arrow.left { left: -32px; top: 50%; transform: translateY(-50%); }
+.circle-arrow.right { right: -32px; top: 50%; transform: translateY(-50%); }
+
+/* Tilt indicator */
+.tilt-indicator {
+  position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+  background: rgba(0,0,0,0.65); color: rgba(255,255,255,0.9);
+  font-size: 0.85rem; font-weight: 700; padding: 6px 18px; border-radius: 20px;
+  letter-spacing: 0.3px;
+}
+
+/* Hold progress ring */
+.hold-ring {
+  position: absolute;
+  width: 240px; height: 240px;
+  pointer-events: none;
+}
+.hold-ring circle { fill: none; stroke-width: 6; }
+.hold-ring .hold-track { stroke: transparent; }
+.hold-ring .hold-fill { stroke: #29B6F6; stroke-linecap: round; transition: stroke-dashoffset 0.1s linear; }
+
+/* Feedback overlay */
+.feedback-overlay {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+  opacity: 0; transition: opacity 0.3s;
+  font-size: 5rem;
+}
+.feedback-overlay.show { opacity: 1; }
+
+/* Camera off state */
+.cam-off-msg {
+  position: absolute; text-align: center;
+  color: rgba(255,255,255,0.7); font-size: 0.9rem; padding: 20px;
+}
+.cam-off-msg .cam-icon { font-size: 3rem; display: block; margin-bottom: 10px; }
+
+/* ---- STATUS BAR ---- */
+.status-bar {
+  background: rgba(0,0,0,0.4); padding: 8px 24px;
+  display: flex; align-items: center; justify-content: center; gap: 16px;
+  font-size: 0.8rem; font-weight: 700; color: rgba(255,255,255,0.7);
+  flex-shrink: 0;
+}
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: #43A047; animation: pulse 1.5s infinite; }
+.status-dot.red { background: #E53935; }
+
+/* ---- RESULT FLASH ---- */
+.result-flash {
+  position: fixed; inset: 0; z-index: 200; pointer-events: none;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 8rem; opacity: 0; transition: opacity 0.15s;
+}
+.result-flash.show { opacity: 1; }

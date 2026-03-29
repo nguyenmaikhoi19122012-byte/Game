@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Cài đặt kỹ thuật | Game Cử Chỉ</title>
+  <link rel="stylesheet" href="../../css/admin.css">
+  <script src="auth.js"></script>
+</head>
+<body>
+<div class="admin-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-icon">🎮</span>
+      <div class="brand-title">Hệ thống Game<br>cử chỉ</div>
+      <div class="brand-sub">EduGame Admin v2.0</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Chính</div>
+      <a href="index.html" class="nav-item"><span class="nav-icon">🏠</span> Tổng quan</a>
+      <a href="#" class="nav-item"><span class="nav-icon">🎮</span> Quản lý Game</a>
+      <div class="sidebar-section-label">Nội dung</div>
+      <a href="questions.html" class="nav-item"><span class="nav-icon">📝</span> Kho câu hỏi</a>
+      <a href="ai-generate.html" class="nav-item"><span class="nav-icon">🤖</span> Tạo câu hỏi AI <span class="nav-badge">Mới</span></a>
+      <a href="#" class="nav-item"><span class="nav-icon">👥</span> Thống kê người chơi</a>
+      <div class="sidebar-section-label">Hệ thống</div>
+      <a href="api-config.html" class="nav-item"><span class="nav-icon">🔑</span> Cấu hình API</a>
+      <a href="settings.html" class="nav-item active"><span class="nav-icon">⚙️</span> Cài đặt hệ thống</a>
+      <a href="../../index.html" class="nav-item"><span class="nav-icon">↩️</span> Về trang chơi</a>
+    </nav>
+    <div class="sidebar-footer">Đăng nhập: Admin</div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div class="page-title">Cài đặt Cấu hình Kỹ thuật Game</div>
+      <div class="topbar-right">
+        <div class="admin-user">
+          <div class="admin-avatar">👤</div>
+          <span>Xin chào, <strong>Admin</strong> ▾</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-page">
+      <div class="settings-grid">
+
+        <!-- Left: Settings Parameters -->
+        <div>
+          <div class="settings-section">
+            <h4>🎛️ Cài đặt Thông số</h4>
+
+            <!-- Sensitivity -->
+            <div class="setting-row">
+              <div class="setting-header">
+                <span class="setting-label">Độ nhạy Camera (Nhận diện Nghiêng đầu/Chỉ tay)</span>
+                <span class="setting-val" id="sensVal">65</span>
+              </div>
+              <input type="range" class="admin-slider" id="sensitivitySlider"
+                min="10" max="100" value="65" oninput="updateVal('sensVal', this.value)">
+              <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--admin-text-muted);margin-top:4px">
+                <span>0 (Thấp)</span><span>100 (Cao)</span>
+              </div>
+            </div>
+
+            <!-- Hold time -->
+            <div class="setting-row">
+              <label class="setting-label" style="display:block;margin-bottom:6px">Thời gian chờ xác nhận (giây)</label>
+              <input class="admin-input" type="number" id="holdTimeInput" min="1" max="5" value="2"
+                style="max-width:140px">
+            </div>
+
+            <!-- Points -->
+            <div class="setting-row">
+              <label class="setting-label" style="display:block;margin-bottom:6px">Điểm thưởng mỗi câu đúng</label>
+              <input class="admin-input" type="number" id="pointsInput" min="10" max="200" step="10" value="50"
+                style="max-width:140px">
+            </div>
+
+            <!-- Sound -->
+            <div class="setting-row">
+              <div class="setting-header" style="margin-bottom:10px">
+                <span class="setting-label">Chế độ Âm thanh</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+                <label class="admin-toggle">
+                  <input type="checkbox" id="soundToggle" checked>
+                  <span class="admin-toggle-slider"></span>
+                </label>
+                <span id="soundToggleLabel" style="font-size:0.88rem;font-weight:700">Bật Âm thanh</span>
+              </div>
+              <!-- Volume slider -->
+              <div style="display:flex;align-items:center;gap:12px">
+                <span style="font-size:1rem">🔈</span>
+                <input type="range" class="admin-slider" id="volumeSlider"
+                  min="0" max="100" value="70" oninput="updateVolumeLabel()" style="flex:1">
+                <span class="setting-val" id="volVal">70%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action buttons -->
+          <div class="settings-footer">
+            <button class="btn-admin btn-admin-ghost btn-admin-lg" onclick="resetDefaults()">🔄 Khôi phục mặc định</button>
+            <button class="btn-admin btn-admin-primary btn-admin-lg" onclick="saveSettings()">💾 Lưu cấu hình</button>
+          </div>
+
+          <!-- Saved notification -->
+          <div id="savedNote" style="display:none;margin-top:14px;padding:12px 18px;background:#ECFDF5;border:1.5px solid #A7F3D0;border-radius:12px;color:#047857;font-weight:700;font-size:0.88rem">
+            ✅ Đã lưu cấu hình thành công!
+          </div>
+        </div>
+
+        <!-- Right: Camera Preview -->
+        <div>
+          <div class="settings-section">
+            <h4>📷 Xem trước Camera (Kiểm tra độ nhạy)</h4>
+
+            <div class="cam-preview-box" id="camPreviewBox">
+              <video id="settingsCam" autoplay muted playsinline></video>
+              <!-- Detection box overlay -->
+              <div class="cam-preview-overlay">
+                <svg width="100%" height="100%" viewBox="0 0 320 240" style="position:absolute;inset:0">
+                  <!-- Head region box (green) -->
+                  <rect x="90" y="30" width="140" height="120" fill="none" stroke="#43A047" stroke-width="3" stroke-dasharray="8,4" rx="8"/>
+                  <!-- Hand region box (red) -->
+                  <rect x="200" y="120" width="100" height="100" fill="none" stroke="#E53935" stroke-width="3" stroke-dasharray="8,4" rx="8"/>
+                  <!-- Labels -->
+                  <text x="94" y="26" fill="#43A047" font-size="11" font-weight="bold">Vùng đầu</text>
+                  <text x="202" y="118" fill="#E53935" font-size="11" font-weight="bold">Vùng tay</text>
+                </svg>
+              </div>
+              <div class="cam-detecting-label" id="camDetectLabel">Đang nhận diện...</div>
+            </div>
+            <p style="font-size:0.78rem;color:var(--admin-text-muted);text-align:center;margin-top:10px">
+              Di chuyển đầu hoặc tay để kiểm tra độ nhạy
+            </p>
+
+            <!-- Sensitivity meter -->
+            <div style="margin-top:16px">
+              <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:700;color:var(--admin-text-muted);margin-bottom:6px">
+                <span>🎯 Độ nhạy hiện tại</span>
+                <span id="sensLive">65/100</span>
+              </div>
+              <div style="height:8px;background:var(--admin-border);border-radius:8px;overflow:hidden">
+                <div id="sensBar" style="height:100%;width:65%;background:linear-gradient(90deg,#10B981,#1E88E5);border-radius:8px;transition:width 0.3s"></div>
+              </div>
+            </div>
+
+            <!-- Calibration tips -->
+            <div style="margin-top:18px;background:#F0F9FF;border-radius:12px;padding:14px;border-left:4px solid #1E88E5">
+              <div style="font-size:0.82rem;font-weight:800;color:#1E40AF;margin-bottom:8px">💡 Lời khuyên calibration</div>
+              <ul style="font-size:0.78rem;color:#1E40AF;line-height:1.8;padding-left:16px">
+                <li>Độ nhạy <strong>60-70</strong>: phù hợp hầu hết người dùng</li>
+                <li>Tăng lên nếu game phản ứng chậm</li>
+                <li>Giảm xuống nếu game chọn nhầm đáp án</li>
+                <li>Đảm bảo ánh sáng đủ sáng khi chỉnh</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../../js/questions.js"></script>
+<script>
+  // Load saved config
+  const cfg = ConfigDB.get();
+  document.getElementById('sensitivitySlider').value = cfg.sensitivity;
+  document.getElementById('sensVal').textContent = cfg.sensitivity;
+  document.getElementById('holdTimeInput').value = cfg.holdTime;
+  document.getElementById('pointsInput').value = cfg.pointsPerCorrect;
+  document.getElementById('soundToggle').checked = cfg.soundEnabled;
+  document.getElementById('volumeSlider').value = cfg.volume;
+  document.getElementById('soundToggleLabel').textContent = cfg.soundEnabled ? 'Bật Âm thanh' : 'Tắt Âm thanh';
+  updateVolumeLabel();
+  updateSensBar(cfg.sensitivity);
+
+  // Slider update
+  function updateVal(id, val) {
+    document.getElementById(id).textContent = val;
+    if (id === 'sensVal') updateSensBar(val);
+  }
+
+  function updateSensBar(val) {
+    document.getElementById('sensBar').style.width = val + '%';
+    document.getElementById('sensLive').textContent = val + '/100';
+  }
+
+  function updateVolumeLabel() {
+    document.getElementById('volVal').textContent = document.getElementById('volumeSlider').value + '%';
+  }
+
+  // Sound toggle label
+  document.getElementById('soundToggle').addEventListener('change', function() {
+    document.getElementById('soundToggleLabel').textContent = this.checked ? 'Bật Âm thanh' : 'Tắt Âm thanh';
+  });
+
+  // Save
+  function saveSettings() {
+    const newCfg = {
+      sensitivity: parseInt(document.getElementById('sensitivitySlider').value),
+      holdTime: parseInt(document.getElementById('holdTimeInput').value) || 2,
+      pointsPerCorrect: parseInt(document.getElementById('pointsInput').value) || 50,
+      soundEnabled: document.getElementById('soundToggle').checked,
+      volume: parseInt(document.getElementById('volumeSlider').value),
+      headGameEnabled: cfg.headGameEnabled !== false,
+      handGameEnabled: cfg.handGameEnabled !== false,
+    };
+    ConfigDB.save(newCfg);
+    const note = document.getElementById('savedNote');
+    note.style.display = 'block';
+    setTimeout(() => note.style.display = 'none', 3000);
+  }
+
+  // Reset
+  function resetDefaults() {
+    if (!confirm('Khôi phục tất cả cài đặt về mặc định?')) return;
+    const def = ConfigDB.reset();
+    document.getElementById('sensitivitySlider').value = def.sensitivity;
+    document.getElementById('sensVal').textContent = def.sensitivity;
+    document.getElementById('holdTimeInput').value = def.holdTime;
+    document.getElementById('pointsInput').value = def.pointsPerCorrect;
+    document.getElementById('soundToggle').checked = def.soundEnabled;
+    document.getElementById('volumeSlider').value = def.volume;
+    updateVolumeLabel();
+    updateSensBar(def.sensitivity);
+    document.getElementById('savedNote').style.display = 'block';
+    document.getElementById('savedNote').textContent = '🔄 Đã khôi phục cài đặt mặc định!';
+    setTimeout(() => {
+      document.getElementById('savedNote').style.display = 'none';
+      document.getElementById('savedNote').textContent = '✅ Đã lưu cấu hình thành công!';
+    }, 3000);
+  }
+
+  // Camera preview
+  async function initCamPreview() {
+    const video = document.getElementById('settingsCam');
+    const label = document.getElementById('camDetectLabel');
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240, facingMode: 'user' }});
+      video.srcObject = stream;
+      label.textContent = '✅ Camera đang hoạt động - Di chuyển để kiểm tra';
+      label.style.color = '#A5D6A7';
+    } catch (e) {
+      label.textContent = '❌ Camera không khả dụng';
+      label.style.color = '#FFCDD2';
+    }
+  }
+  initCamPreview();
+</script>
+</body>
+</html>
